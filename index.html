@@ -356,11 +356,17 @@ const TOPICS=[
  {id:'add',n:'Sudėtis',ic:'+',min:1,col:'',rule:'Sudėtis – tai skaičių jungimas į vieną sumą. Didelius skaičius sudėk skyriais: vienetus su vienetais, dešimtis su dešimtimis, šimtus su šimtais. Jei vienetų susidaro 10 ar daugiau, vieną dešimtį perkelk į kitą skyrių.'},
  {id:'sub',n:'Atimtis',ic:'−',min:1,col:'pink',rule:'Atimtis parodo, kiek lieka, kai iš skaičiaus ką nors paimame. Atimk skyriais. Jei vienetų neužtenka, pasiskolink vieną dešimtį. Pasitikrink sudėtimi: skirtumas + atėminys = turinys.'},
  {id:'mul',n:'Daugyba',ic:'×',min:2,col:'sun',rule:'Daugyba – tai tas pats skaičius, sudėtas kelis kartus. 2 × 3 = 6, nes 2 + 2 + 2 = 6. Dauginamuosius galima sukeisti vietomis: 4 × 7 = 7 × 4. Didelį skaičių daugink dalimis: 23 × 4 = 20 × 4 + 3 × 4.'},
- {id:'div',n:'Dalyba',ic:':',min:3,col:'violet',rule:'Dalyba – tai dalijimas po lygiai. 12 : 3 = 4, nes 4 × 3 = 12. Dalyba ir daugyba yra atvirkštiniai veiksmai, todėl atsakymą visada gali patikrinti daugyba. Dalyti iš nulio negalima.'},
+ {id:'div',n:'Dalyba',ic:':',min:2,col:'violet',rule:'Dalyba – tai dalijimas po lygiai. 12 : 3 = 4, nes 4 × 3 = 12. Dalyba ir daugyba yra atvirkštiniai veiksmai, todėl atsakymą visada gali patikrinti daugyba. Dalyti iš nulio negalima.'},
  {id:'word',n:'Tekstiniai uždaviniai',ic:'Aa',min:1,col:'',rule:'1. Perskaityk uždavinį iki galo. 2. Rask, ko klausiama. 3. Išsirašyk skaičius. 4. Nuspręsk, kokio veiksmo reikia: „iš viso“ dažniausiai reiškia sudėtį arba daugybą, „liko“ – atimtį, „po lygiai“ – dalybą. 5. Pasitikrink, ar atsakymas logiškas.'},
- {id:'frac',n:'Trupmenos',ic:'½',min:5,col:'pink',rule:'Trupmena rodo visumos dalį: vardiklis (apačioje) – į kiek lygių dalių padalyta, skaitiklis (viršuje) – kiek dalių paimta. Trupmenas su vienodais vardikliais sudėk taip: sudėk skaitiklius, vardiklį palik tą patį. Norėdamas rasti skaičiaus dalį, padalyk iš vardiklio ir padaugink iš skaitiklio.'},
- {id:'pct',n:'Procentai',ic:'%',min:6,col:'sun',rule:'Procentas – tai šimtoji skaičiaus dalis. 1 % iš 200 yra 2. Norėdamas rasti kelis procentus, pirmiausia rask 1 % (padalyk iš 100), tada padaugink. Verta atsiminti: 50 % – pusė, 25 % – ketvirtis, 10 % – dešimtadalis.'},
- {id:'eq',n:'Lygtys',ic:'x',min:6,col:'violet',rule:'Lygtis – tai lygybė su nežinomuoju x. Tikslas – palikti x vieną. Ką darai vienoje lygybės pusėje, daryk ir kitoje: perkeldamas narį į kitą pusę keisk jo ženklą, o tada padalyk iš skaičiaus prie x. Pabaigoje įstatyk atsakymą ir pasitikrink.'},
+ {id:'place',n:'Skaičiai: skyriai, palyginimas, apvalinimas',ic:'123',min:1,col:'sun',rule:'Skaičiaus skyriai iš dešinės: vienetai, dešimtys, šimtai, tūkstančiai. 4 372 = 4 tūkstančiai, 3 šimtai, 7 dešimtys ir 2 vienetai. Apvalindamas žiūrėk į skaitmenį, esantį į dešinę nuo apvalinamo skyriaus: jei jis 0–4, apvalink žemyn, jei 5–9 – aukštyn.'},
+ {id:'units',n:'Matavimo vienetai',ic:'📏',min:1,col:'',rule:'1 cm = 10 mm, 1 dm = 10 cm, 1 m = 100 cm, 1 km = 1000 m. 1 kg = 1000 g, 1 t = 1000 kg. 1 l = 1000 ml. 1 h = 60 min, 1 min = 60 s. Didesnį vienetą keisdamas mažesniu – daugink, mažesnį didesniu – dalyk.'},
+ {id:'time',n:'Laikas ir kalendorius',ic:'🕒',min:1,col:'violet',rule:'Para turi 24 valandas, valanda – 60 minučių, savaitė – 7 dienas, metai – 12 mėnesių. Norėdamas sužinoti, kiek praėjo laiko, pirma skaičiuok iki pilnos valandos, tada pridėk likusias minutes.'},
+ {id:'shape',n:'Figūros ir kampai',ic:'△',min:1,col:'pink',rule:'Trikampis turi 3 kampus, keturkampis – 4. Kvadrato visos kraštinės lygios. Kubas turi 6 sienas, 8 viršūnes ir 12 briaunų. Statusis kampas – 90°, smailusis – mažesnis už 90°, bukasis – didesnis už 90°, bet mažesnis už 180°, ištiestinis – 180°. Trikampio kampų suma – 180°.'},
+ {id:'geo',n:'Perimetras ir plotas',ic:'▭',min:3,col:'sun',rule:'Perimetras – visų kraštinių ilgių suma: stačiakampio P = 2 × (a + b), kvadrato P = 4 × a. Plotas parodo, kiek vietos užima figūra: stačiakampio S = a × b, kvadrato S = a × a. Plotas matuojamas kvadratiniais vienetais: cm², m².'},
+ {id:'dec',n:'Dešimtainiai skaičiai',ic:'0,5',min:4,col:'violet',rule:'Kablelis skiria sveikąją dalį nuo dalių: 2,5 = 2 sveiki ir 5 dešimtosios. Sudėdamas ir atimdamas rašyk kablelį po kableliu. Lygindamas pirma žiūrėk į sveikąją dalį, tada į dešimtąsias, šimtąsias. Dauginant iš 10 kablelis pasislenka per vieną skaitmenį į dešinę, iš 100 – per du.'},
+ {id:'frac',n:'Trupmenos',ic:'½',min:3,col:'pink',rule:'Trupmena rodo visumos dalį: vardiklis (apačioje) – į kiek lygių dalių padalyta, skaitiklis (viršuje) – kiek dalių paimta. Trupmenas su vienodais vardikliais sudėk taip: sudėk skaitiklius, vardiklį palik tą patį. Norėdamas rasti skaičiaus dalį, padalyk iš vardiklio ir padaugink iš skaitiklio.'},
+ {id:'pct',n:'Procentai',ic:'%',min:5,col:'sun',rule:'Procentas – tai šimtoji skaičiaus dalis. 1 % iš 200 yra 2. Norėdamas rasti kelis procentus, pirmiausia rask 1 % (padalyk iš 100), tada padaugink. Verta atsiminti: 50 % – pusė, 25 % – ketvirtis, 10 % – dešimtadalis.'},
+ {id:'eq',n:'Lygtys',ic:'x',min:3,col:'violet',rule:'Lygtis – tai lygybė su nežinomuoju x. Tikslas – palikti x vieną. Ką darai vienoje lygybės pusėje, daryk ir kitoje: perkeldamas narį į kitą pusę keisk jo ženklą, o tada padalyk iš skaičiaus prie x. Pabaigoje įstatyk atsakymą ir pasitikrink.'},
  {id:'pow',n:'Laipsniai ir šaknys',ic:'x²',min:7,col:'',rule:'Laipsnis rodo, kiek kartų skaičius dauginamas iš savęs: 5² = 5 × 5 = 25, 2³ = 2 × 2 × 2 = 8. Kvadratinė šaknis – atvirkštinis veiksmas: √49 = 7, nes 7 × 7 = 49.'}
 ];
 const curSubj=()=>SUBJ[S.subj]?S.subj:'math';
@@ -393,13 +399,19 @@ const GEN={
    if(g>=5)o.push(()=>{const v=R(5,12)*10,t=R(2,9);return mk('word',`Traukinys važiuoja ${v} km/h greičiu. Kiek kilometrų jis nuvažiuos per ${t} valandas?`,v*t,`Kelias = greitis × laikas: ${v} × ${t} = ${v*t} km.`)});
    if(g>=6)o.push(()=>{const p=R(2,10)*20,n=pick([10,20,25,50]),d=p*n/100;return mk('word',`Striukė kainavo ${p} €. Jai taikoma ${n} % nuolaida. Kiek eurų striukė kainuoja dabar?`,p-d,`Nuolaida: ${n} % iš ${p} yra ${d} €. Nauja kaina: ${p} − ${d} = ${p-d} €.`)});
    return pick(o.slice(-3))()},
- frac(g){if(g<=5||R(0,2)==0){const d=R(5,12),x=R(1,d-2),y=R(1,d-1-x),s=x+y;
+ frac(g){if(g<=3){const d=pick([2,3,4,5,10]),k=R(1,10),w=d*k;
+     return mk('frac',`Kiek yra 1/${d} iš ${w}?`,k,`1/${d} – tai viena iš ${d} lygių dalių. Padalyk: ${w} : ${d} = ${k}.`)}
+   if(g<=5||R(0,2)==0){const d=R(5,12),x=R(1,d-2),y=R(1,d-1-x),s=x+y;
      return {t:'frac',q:`Kiek yra ${x}/${d} + ${y}/${d}?`,a:`${s}/${d}`,opts:shuffle([`${s}/${d}`,`${s}/${2*d}`,`${s+1}/${d}`,`${Math.abs(x-y)||s+2}/${d}`]),expl:`Vardikliai vienodi, todėl sudedame tik skaitiklius: ${x} + ${y} = ${s}. Vardiklis lieka ${d}. Atsakymas ${s}/${d}.`}}
    const d=pick([2,3,4,5,8,10]),n=R(1,d-1),k=R(2,12),w=d*k;
    return mk('frac',`Kiek yra ${n}/${d} iš ${w}?`,n*k,`Padalyk ${w} iš ${d}: gausi ${k} (tai viena dalis). Padaugink iš ${n}: ${k} × ${n} = ${n*k}.`)},
  pct(g){const p=pick(g<=6?[10,20,25,50,75]:[5,10,15,20,25,30,40,50,75]),x=R(1,20)*20,a=x*p/100;
    return mk('pct',`Kiek yra ${p} % iš ${x}?`,a,`1 % iš ${x} yra ${String(x/100).replace('.',',')}. Padaugink iš ${p} ir gausi ${a}.`)},
- eq(g){if(g<=6){const x=R(2,20),b=R(2,30);return mk('eq',`x + ${b} = ${x+b}. Kam lygus x?`,x,`Perkelk ${b} į kitą pusę su priešingu ženklu: x = ${x+b} − ${b} = ${x}.`)}
+ eq(g){if(g<=4){const x=R(1,g<=3?10:20),b=R(1,g<=3?10:20);
+     return R(0,1)?mk('eq',`x + ${b} = ${x+b}. Kam lygus x?`,x,`Kokį skaičių pridėjus prie ${b} gausi ${x+b}? x = ${x+b} − ${b} = ${x}.`)
+       :mk('eq',`x − ${b} = ${x}. Kam lygus x?`,x+b,`Atėmus ${b} liko ${x}, vadinasi, x = ${x} + ${b} = ${x+b}.`)}
+   if(g==5&&R(0,1)){const x=R(2,12),a=R(2,9);return mk('eq',`${a} × x = ${a*x}. Kam lygus x?`,x,`Padalyk abi puses iš ${a}: x = ${a*x} : ${a} = ${x}.`)}
+   if(g<=6){const x=R(2,20),b=R(2,30);return mk('eq',`x + ${b} = ${x+b}. Kam lygus x?`,x,`Perkelk ${b} į kitą pusę su priešingu ženklu: x = ${x+b} − ${b} = ${x}.`)}
    const a=R(2,9),x=pick([R(-9,-1),R(1,12)]),b=R(1,20),c=a*x+b;
    return mk('eq',`${a}x + ${b} = ${fmt(c)}. Kam lygus x?`,x,`Atimk ${b} iš abiejų pusių: ${a}x = ${fmt(c-b)}. Padalyk iš ${a}: x = ${fmt(x)}.`,true)},
  pow(g){const k=R(0,g>=8?2:1);
@@ -407,6 +419,79 @@ const GEN={
    if(k==1){const a=R(2,5);return mk('pow',`Kiek yra ${a}³?`,a**3,`${a}³ reiškia ${a} × ${a} × ${a} = ${a**3}.`)}
    const a=R(2,15);return mk('pow',`Kiek yra √${a*a}?`,a,`Ieškok skaičiaus, kurį padauginęs iš savęs gausi ${a*a}. ${a} × ${a} = ${a*a}, todėl atsakymas ${a}.`)}
 };
+/* ---------- matematika pagal bendrąją programą (2026-12-05): skyriai, vienetai, laikas, figūros, plotas, dešimtainiai ---------- */
+const dc=(n,dp)=>n.toFixed(dp).replace('.',',');
+/* dešimtainis atsakymas su klaidingais variantais, gautais keičiant skaitmenis */
+const mkD=(t,q,v,dp,expl)=>{const s=10**dp,n=Math.round(v*s),o=[n];for(const x of shuffle([1,-1,10,-10,s,-s,9,-9]))if(o.length<4&&!o.includes(n+x)&&n+x>=0)o.push(n+x);for(let k=2;o.length<4;k++)if(!o.includes(n+k))o.push(n+k);const f=x=>{const r=dc(x/s,dp);return dp==1&&r.endsWith(',0')?r.slice(0,-2):r};return {t,q,a:f(n),opts:shuffle(o).map(f),expl}};
+const txt=(t,q,a,wrong,expl)=>({t,q,a:String(a),opts:shuffle([...new Set([String(a),...wrong.map(String)])].slice(0,4)),expl});
+const roman=n=>[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,r])=>{while(n>=v){s+=r;n-=v}return s},'');
+const hm=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
+const sp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const WDAY=['pirmadienis','antradienis','trečiadienis','ketvirtadienis','penktadienis','šeštadienis','sekmadienis'];
+const UNITS=[['m','cm',100,1],['h','min',60,2],['kg','g',1000,2],['cm','mm',10,2],['dm','cm',10,3],['km','m',1000,3],['min','s',60,3],['t','kg',1000,4],['l','ml',1000,4],['m','mm',1000,5]];
+const UNIT_FIT=[['Kokiais vienetais geriausia matuoti pieštuko ilgį?','centimetrais','kilometrais','tonomis','litrais'],['Kokiais vienetais matuojamas atstumas tarp miestų?','kilometrais','centimetrais','gramais','minutėmis'],['Kokiais vienetais matuojama obuolio masė?','gramais','tonomis','metrais','litrais'],['Kokiais vienetais matuojama, kiek vandens telpa kibire?','litrais','metrais','gramais','valandomis'],['Kokiais vienetais matuojama dramblio masė?','tonomis','gramais','centimetrais','litrais'],['Kokiais vienetais matuojama, kiek trunka filmas?','minutėmis','metrais','kilogramais','litrais'],['Kokiais vienetais matuojamas kambario ilgis?','metrais','kilometrais','gramais','sekundėmis'],['Kokiais vienetais matuojama, kiek trunka bėgimas 60 m?','sekundėmis','valandomis','metrais','kilogramais']];
+const TIME_FACT=[['Kiek valandų turi para?','24',['12','60','7']],['Kiek minučių turi valanda?','60',['100','24','30']],['Kiek dienų turi savaitė?','7',['5','10','12']],['Kiek mėnesių turi metai?','12',['10','7','365']],['Kiek sekundžių turi minutė?','60',['100','10','24']],['Kuris mėnuo eina po kovo?','balandis',['vasaris','gegužė','sausis']],['Kuris metų laikas ateina po žiemos?','pavasaris',['vasara','ruduo','žiema']],['Kuris mėnuo yra pirmasis metuose?','sausis',['gruodis','vasaris','rugsėjis']],['Kiek dienų turi metai (ne keliamieji)?','365',['360','366','100']]];
+const SHAPE_Q=[['Kuri figūra turi 3 kampus?','trikampis',['kvadratas','apskritimas','stačiakampis']],['Kuri figūra neturi kampų?','apskritimas',['trikampis','kvadratas','stačiakampis']],['Kurios figūros visos 4 kraštinės lygios ir visi kampai statūs?','kvadratas',['trikampis','apskritimas','penkiakampis']],['Kuris kūnas rieda ir neturi nei kampų, nei briaunų?','rutulys',['kubas','piramidė','stačiakampis gretasienis']],['Kurio kūno visos 6 sienos yra kvadratai?','kubas',['rutulys','cilindras','kūgis']],['Kokios formos yra konservų skardinė?','cilindras',['kubas','rutulys','piramidė']],['Kokios formos yra ledų ragelis?','kūgis',['cilindras','kubas','rutulys']],['Kiek kampų turi penkiakampis?','5',['4','6','3']]];
+const SHAPE_N=[['Kiek sienų turi kubas?',6,'Kubas turi 6 sienas: viršų, apačią ir 4 šonus.'],['Kiek viršūnių turi kubas?',8,'Kubas turi 8 viršūnes: 4 viršuje ir 4 apačioje.'],['Kiek briaunų turi kubas?',12,'Kubas turi 12 briaunų: 4 viršuje, 4 apačioje ir 4 šonuose.'],['Kiek kampų turi šešiakampis?',6,'Šešiakampis turi 6 kraštines ir 6 kampus.'],['Kiek sienų turi stačiakampis gretasienis?',6,'Stačiakampis gretasienis, kaip ir kubas, turi 6 sienas.'],['Kiek viršūnių turi trikampė piramidė?',4,'Trikampė piramidė turi 3 viršūnes pagrinde ir 1 viršuje – iš viso 4.']];
+Object.assign(GEN,{
+ place(g){const max=g<=1?100:g==2?1000:g==3?10000:1000000,k=R(0,g>=5?3:2);
+   if(k==0){const a=R(Math.max(11,max/10),max-1),c=String(a).split(''),set=new Set([a]);
+     for(let n=0;set.size<4&&n<40;n++){const d=shuffle(c).join('');if(d[0]!=='0')set.add(+d);else set.add(a+R(1,9)*(R(0,1)?1:-1))}
+     while(set.size<4)set.add(a+R(1,20));const L=[...set],m=Math.max(...L);
+     return txt('place','Kuris skaičius didžiausias?',sp(m),L.filter(x=>x!==m).map(sp),`Lygink nuo didžiausio skyriaus: pirma ${max>1000?'tūkstančius, ':''}šimtus, tada dešimtis ir vienetus. Didžiausias – ${sp(m)}.`)}
+   if(k==1){if(g<=1){const n=R(11,99);return mk('place',`Kiek dešimčių yra skaičiuje ${n}?`,Math.floor(n/10),`${n} = ${Math.floor(n/10)} dešimtys ir ${n%10} vienetai.`)}
+     const P=['vienetų','dešimčių','šimtų','tūkstančių','dešimčių tūkstančių','šimtų tūkstančių'],n=R(max/10,max-1),s=String(n),i=R(0,s.length-1),dg=s[s.length-1-i];
+     return txt('place',`Kuris skaitmuo skaičiuje ${sp(n)} yra ${P[i]} skyriuje?`,dg,[...new Set(shuffle(s.split('')).concat(shuffle(['0','1','2','3','4','5','6','7','8','9'])))].filter(x=>x!==dg),`Skaičiuok skyrius iš dešinės: vienetai, dešimtys, šimtai, tūkstančiai… ${P[i][0].toUpperCase()+P[i].slice(1)} skyriuje yra ${dg}.`)}
+   if(k==2){if(g<=2){const n=R(2,max-2),nx=R(0,1);return mk('place',nx?`Koks skaičius eina po ${n}?`:`Koks skaičius eina prieš ${n}?`,nx?n+1:n-1,nx?`Po ${n} eina ${n+1}: pridedame 1.`:`Prieš ${n} eina ${n-1}: atimame 1.`)}
+     const u=g==3?pick([10,100]):pick([10,100,1000]),n0=R(u+1,Math.min(max,u*1000)-u),n=n0%u?n0:n0+R(1,u-1),dn=Math.floor(n/u)*u,up=dn+u,a=n-dn>=u/2?up:dn,W={10:'dešimčių',100:'šimtų',1000:'tūkstančių'};
+     return txt('place',`Suapvalink ${sp(n)} iki ${W[u]}.`,sp(a),[a===up?dn:up,a+u,a-u,Math.round(n/(u/10))*(u/10),n].filter(x=>x>=0&&x!==a).map(sp),`Žiūrėk į skaitmenį dešinėje nuo ${W[u]} skyriaus: ${String(n)[String(n).length-String(u).length+1]}. ${n-dn>=u/2?'Jis 5 ar didesnis – apvaliname aukštyn':'Jis mažesnis už 5 – apvaliname žemyn'}: ${sp(a)}.`)}
+   const n=R(1,g>=6?2000:40),r=roman(n);
+   return txt('place',`Kaip romėniškais skaitmenimis užrašomas skaičius ${n}?`,r,[...new Set([roman(n+1),roman(Math.max(1,n-1)),roman(n+10),roman(n+5)])].filter(x=>x!==r),`I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. Mažesnis ženklas prieš didesnį atimamas (IV = 4). ${n} = ${r}.`)},
+ units(g){const ok=UNITS.filter(u=>u[3]<=g),[B,s,f]=pick(ok),k=R(0,g>=4?3:2);
+   if(k==0||(g<=1&&k==2)){const a=g<=1?1:R(2,9);return mk('units',`${a} ${B} = ? ${s}`,a*f,`1 ${B} = ${f} ${s}, todėl ${a} ${B} = ${a} × ${f} = ${a*f} ${s}.`)}
+   if(k==1){const r=pick(UNIT_FIT);return txt('units',r[0],r[1],r.slice(2),'Rinkis vienetą pagal tai, ką matuoji: ilgį (mm, cm, m, km), masę (g, kg, t), talpą (ml, l) ar laiką (s, min, h).')}
+   if(k==2){const a=R(2,9);return mk('units',`${sp(a*f)} ${s} = ? ${B}`,a,`${f} ${s} = 1 ${B}. Padalyk: ${sp(a*f)} : ${f} = ${a} ${B}.`)}
+   const a=R(1,9),b=R(1,f-1);return mk('units',`${a} ${B} ${b} ${s} = ? ${s}`,a*f+b,`${a} ${B} = ${a*f} ${s}. Pridėk ${b} ${s}: ${a*f} + ${b} = ${a*f+b} ${s}.`)},
+ time(g){const o=[];
+   o.push(()=>{const r=pick(TIME_FACT);return txt('time',r[0],r[1],r[2],`Teisingas atsakymas: ${r[1]}.`)});
+   o.push(()=>{const i=R(0,6),n=R(1,g<=1?6:g<=3?10:30),a=WDAY[(i+n)%7],dw=n%10==1&&n%100!=11?'dienos':'dienų';
+     return txt('time',`Šiandien ${WDAY[i]}. Kokia savaitės diena bus po ${n} ${dw}?`,a,others(WDAY,a),n>=7?`Po kiekvienų 7 dienų vėl būna ${WDAY[i]}. ${n} = ${Math.floor(n/7)} × 7 + ${n%7}, todėl skaičiuok tik ${n%7} d. pirmyn: ${a}.`:`Suskaičiuok ${n} d. pirmyn nuo ${WDAY[i].replace(/is$/,'io')}: ${a}.`)});
+   if(g>=2)o.push(()=>{const st=R(8,16)*60+5*R(0,11),d=pick([15,20,30,40,45,50,90]),e=st+d;
+     return txt('time',`Pamoka prasideda ${hm(st)} ir trunka ${d} min. Kada ji baigiasi?`,hm(e),shuffle([e+5,e-5,e+10,e+60,e-10]).map(hm),`Pridėk ${d} min prie ${hm(st)}. Pirma skaičiuok iki pilnos valandos, tada likusias minutes: ${hm(e)}.`)});
+   if(g>=3)o.push(()=>{const st=R(8,15)*60+5*R(0,11),d=5*R(3,22),e=st+d;return mk('time',`Treniruotė prasidėjo ${hm(st)} ir baigėsi ${hm(e)}. Kiek minučių ji truko?`,d,`Nuo ${hm(st)} iki ${hm(e)} praėjo ${d} min. Pasitikrink: ${hm(st)} + ${d} min = ${hm(e)}.`)});
+   if(g>=4)o.push(()=>{const a=R(1,4),b=5*R(1,11);return R(0,1)?mk('time',`${a} h ${b} min = ? min`,a*60+b,`1 h = 60 min, todėl ${a} h = ${a*60} min. Pridėk ${b}: ${a*60+b} min.`)
+       :txt('time',`${a*60+b} min = ?`,`${a} h ${b} min`,[`${a} h ${b+10} min`,`${a+1} h ${b} min`,`${Math.floor((a*60+b)/100)} h ${(a*60+b)%100} min`,`${a+1} h ${b+5} min`],`Kiek kartų telpa 60? ${a} × 60 = ${a*60}, lieka ${b} min. Atsakymas ${a} h ${b} min.`)});
+   return pick(o.slice(-3))()},
+ shape(g){const o=[()=>{const r=pick(SHAPE_Q);return txt('shape',r[0],r[1],r[2],`Teisingas atsakymas: ${r[1]}.`)}];
+   if(g>=3)o.push(()=>{const r=pick(SHAPE_N);return mk('shape',r[0],r[1],r[2])});
+   if(g>=5){o.push(()=>{const d=pick([R(2,17)*5,90,R(19,35)*5,180]),a=d<90?'smailusis':d==90?'statusis':d<180?'bukasis':'ištiestinis';
+       return txt('shape',`Kampas lygus ${d}°. Koks tai kampas?`,a,['smailusis','statusis','bukasis','ištiestinis'],`Smailusis < 90°, statusis = 90°, bukasis tarp 90° ir 180°, ištiestinis = 180°. ${d}° – ${a}.`)});
+     o.push(()=>{const a=R(4,20)*5,b=R(4,(170-a)/5)*5,c=180-a-b;return mk('shape',`Dviejų trikampio kampų didumai ${a}° ir ${b}°. Koks trečiojo kampo didumas (°)?`,c,`Trikampio kampų suma 180°. 180 − ${a} − ${b} = ${c}°.`)})}
+   if(g>=6)o.push(()=>{const a=R(3,33)*5;return mk('shape',`Du gretutiniai kampai sudaro ištiestinį kampą. Vienas iš jų ${a}°. Koks kitas kampas (°)?`,180-a,`Gretutinių kampų suma 180°. 180 − ${a} = ${180-a}°.`)});
+   return pick(o.slice(-3))()},
+ geo(g){const m=g<=3?10:20,o=[];
+   o.push(()=>{const a=R(2,m),b=R(2,m);return mk('geo',`Stačiakampio ilgis ${a} cm, plotis ${b} cm. Koks jo perimetras (cm)?`,2*(a+b),`P = 2 × (a + b) = 2 × (${a} + ${b}) = ${2*(a+b)} cm.`)});
+   o.push(()=>{const a=R(2,m);return mk('geo',`Kvadrato kraštinė ${a} cm. Koks jo perimetras (cm)?`,4*a,`Kvadrato visos 4 kraštinės lygios: P = 4 × ${a} = ${4*a} cm.`)});
+   if(g>=4){o.push(()=>{const a=R(2,m),b=R(2,m);return mk('geo',`Stačiakampio ilgis ${a} m, plotis ${b} m. Koks jo plotas (m²)?`,a*b,`S = a × b = ${a} × ${b} = ${a*b} m².`)});
+     o.push(()=>{const a=R(2,12);return mk('geo',`Kvadrato kraštinė ${a} cm. Koks jo plotas (cm²)?`,a*a,`S = a × a = ${a} × ${a} = ${a*a} cm².`)});
+     o.push(()=>txt('geo',pick(['Kokiais vienetais matuojamas plotas?','Kuriuo vienetu galima matuoti kambario grindų plotą?']),'m²',['m','m³','kg'],'Plotas matuojamas kvadratiniais vienetais: cm², m², km².'))}
+   if(g>=5){o.push(()=>{const a=R(2,12),b=R(2,12);return mk('geo',`Stačiakampio plotas ${a*b} cm², ilgis ${a} cm. Koks jo plotis (cm)?`,b,`S = a × b, todėl b = S : a = ${a*b} : ${a} = ${b} cm.`)});
+     o.push(()=>{const a=R(3,25);return mk('geo',`Kvadrato perimetras ${4*a} cm. Kokia jo kraštinė (cm)?`,a,`P = 4 × a, todėl a = ${4*a} : 4 = ${a} cm.`)})}
+   if(g>=6)o.push(()=>{const a=2*R(2,10),h=R(2,12);return mk('geo',`Trikampio pagrindas ${a} cm, aukštinė ${h} cm. Koks jo plotas (cm²)?`,a*h/2,`S = a × h : 2 = ${a} × ${h} : 2 = ${a*h/2} cm².`)});
+   return pick(o.slice(g>=5?-4:-3))()},
+ dec(g){const o=[];
+   o.push(()=>{const a=R(110,999),b=R(110,999);return mkD('dec',`Kiek kainuos pirkiniai už ${dc(a/100,2)} € ir ${dc(b/100,2)} €?`,(a+b)/100,2,`Sudėk centus su centais ir eurus su eurais, kablelį rašyk po kableliu: ${dc(a/100,2)} + ${dc(b/100,2)} = ${dc((a+b)/100,2)} €.`)});
+   o.push(()=>{const w=R(1,9),x=R(1,9),y=pick([1,2,3,4,5,6,7,8,9].filter(v=>v!==x)),L=[...new Set([`${w},${x}`,`${w},0${x}`,`${w},${x}${y}`,`${w},${y}${x}`,`${w},${y}`])].slice(0,4),v=L.map(s=>+s.replace(',','.')),mx=L[v.indexOf(Math.max(...v))];
+     return txt('dec','Kuris skaičius didžiausias?',mx,L.filter(s=>s!==mx),`Sveikosios dalys vienodos (${w}), todėl lygink dešimtąsias, paskui šimtąsias. Didžiausias – ${mx}.`)});
+   if(g>=5){o.push(()=>{const a=R(11,99),b=R(11,99),sub=R(0,1),[x,y]=sub?[Math.max(a,b),Math.min(a,b)]:[a,b],r=sub?x-y:x+y;
+       return mkD('dec',`Kiek yra ${dc(x/10,1)} ${sub?'−':'+'} ${dc(y/10,1)}?`,r/10,1,`Rašyk kablelį po kableliu ir skaičiuok kaip su sveikaisiais: ${dc(x/10,1)} ${sub?'−':'+'} ${dc(y/10,1)} = ${dc(r/10,1)}.`)});
+     o.push(()=>{const n=R(101,999),k=pick([10,100]),v=n/100*k;return mkD('dec',`Kiek yra ${dc(n/100,2)} × ${k}?`,v,k==10?1:0,`Daugindamas iš ${k}, kablelį perkelk per ${k==10?'vieną skaitmenį':'du skaitmenis'} į dešinę: ${dc(v,k==10?1:0)}.`)});
+     o.push(()=>{const n=R(11,99),a=Math.round(n/10);return mk('dec',`Suapvalink ${dc(n/10,1)} iki sveikųjų.`,a,`Žiūrėk į dešimtąsias: ${n%10}. ${n%10>=5?'5 ar daugiau – apvaliname aukštyn':'Mažiau nei 5 – apvaliname žemyn'}: ${a}.`)})}
+   if(g>=6){o.push(()=>{const a=R(11,49),k=R(2,9);return mkD('dec',`Kiek yra ${dc(a/10,1)} × ${k}?`,a*k/10,1,`Daugink be kablelio: ${a} × ${k} = ${a*k}. Atskirk vieną skaitmenį kableliu: ${dc(a*k/10,1)}.`)});
+     o.push(()=>{const f=pick([['1/2','0,5'],['1/4','0,25'],['3/4','0,75'],['1/5','0,2'],['2/5','0,4'],['3/10','0,3'],['7/10','0,7'],['1/10','0,1']]);
+       return txt('dec',`Kaip dešimtaine trupmena užrašoma ${f[0]}?`,f[1],shuffle(['0,5','0,25','0,75','0,2','0,4','0,3','0,7','0,12','1,2','0,34']).filter(x=>x!==f[1]),`Padalyk skaitiklį iš vardiklio: ${f[0]} = ${f[1]}.`)})}
+   return pick(o.slice(-4))()}
+});
 /* ---------- other subjects: Lithuanian, English, history, nature ---------- */
 const SUBJ={math:'Matematika',lt:'Lietuvių k.',en:'Anglų k.',hist:'Istorija',nat:'Gamta'};
 TOPICS.forEach(t=>{t.s='math'});
@@ -608,7 +693,7 @@ TOPICS.push(
  {s:'en',id:'enirr',n:'Netaisyklingieji veiksmažodžiai',ic:'went',min:5,col:'pink',rule:'Daugumos veiksmažodžių būtasis laikas daromas su -ed (play – played), bet netaisyklingųjų formas reikia išmokti: go – went, see – saw, eat – ate, have – had, make – made, take – took.'},
  {s:'hist',id:'hsym',n:'Lietuvos simboliai ir šventės',ic:'🇱🇹',min:1,col:'sun',rule:'Vėliava – geltona, žalia, raudona. Herbas – Vytis. Himnas – Vinco Kudirkos „Tautiška giesmė“. Vasario 16-oji – Valstybės atkūrimo diena, kovo 11-oji – Nepriklausomybės atkūrimo diena, liepos 6-oji – Valstybės (Mindaugo karūnavimo) diena.'},
  {s:'hist',id:'hlt',n:'Lietuvos istorija',ic:'1410',min:4,col:'',rule:'1009 m. – pirmą kartą paminėtas Lietuvos vardas. 1253 m. – karūnuotas Mindaugas. 1323 m. – paminėtas Vilnius. 1387 m. – krikštas. 1410 m. – Žalgirio mūšis. 1569 m. – Liublino unija. 1795 m. – trečiasis padalijimas. 1918 m. vasario 16 d. – valstybės atkūrimas. 1990 m. kovo 11 d. – nepriklausomybės atkūrimas. 2004 m. – narystė Europos Sąjungoje.'},
- {s:'hist',id:'hworld',n:'Pasaulio istorija',ic:'🏛',min:5,col:'violet',rule:'Senovės Egiptas susikūrė prie Nilo, jį valdė faraonai. Senovės Graikijoje gimė olimpinės žaidynės. Vakarų Romos imperija žlugo 476 m. 1492 m. Kolumbas nuplaukė į Ameriką. Pirmasis pasaulinis karas: 1914–1918 m. Antrasis pasaulinis karas: 1939–1945 m.'},
+ {s:'hist',id:'hworld',n:'Pasaulio istorija',ic:'🏛',min:7,col:'violet',rule:'Senovės Egiptas susikūrė prie Nilo, jį valdė faraonai. Senovės Graikijoje gimė olimpinės žaidynės. Vakarų Romos imperija žlugo 476 m. 1492 m. Kolumbas nuplaukė į Ameriką. Pirmasis pasaulinis karas: 1914–1918 m. Antrasis pasaulinis karas: 1939–1945 m.'},
  {s:'nat',id:'nlife',n:'Gyvoji gamta',ic:'🌱',min:1,col:'',rule:'Vabzdžiai turi 6 kojas, vorai – 8. Žinduoliai jauniklius maitina pienu. Augalai iš oro sugeria anglies dioksidą ir išskiria deguonį. Vanduo užšąla 0 °C, užverda 100 °C temperatūroje.'},
  {s:'nat',id:'ngeo',n:'Lietuvos geografija',ic:'LT',min:2,col:'pink',rule:'Sostinė – Vilnius. Ilgiausia upė – Nemunas, jis įteka į Kuršių marias. Didžiausias ežeras – Drūkšiai, giliausias – Tauragnas. Aukščiausia vieta – Aukštojo kalva. Kaimynės: Latvija, Baltarusija, Lenkija ir Rusija (Karaliaučiaus sritis).'},
  {s:'nat',id:'nspace',n:'Žemė ir kosmosas',ic:'🪐',min:3,col:'violet',rule:'Saulės sistemoje yra 8 planetos: Merkurijus, Venera, Žemė, Marsas, Jupiteris, Saturnas, Uranas, Neptūnas. Žemė aplink savo ašį apsisuka per parą, o aplink Saulę apskrieja per metus. Didžiausias žemynas – Azija, didžiausias vandenynas – Ramusis.'}
