@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MokiKnow">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E6F7F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1930" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>html{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}body{margin:0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>MokiKnow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one-screen phone app. Top status strip, scrolling view, bottom tab bar. Chunky "pressable" blocks carry the playfulness; the city scene is the one illustrated moment. */
+:root{
+  --bg:#E6F7F1; --card:#FFFFFF; --ink:#1B2B4B; --muted:#5A6B8A; --line:#C9E4DB;
+  --teal:#10BFA3; --teal-d:#0A8C78; --on-teal:#04302A;
+  --pink:#FF6BA6; --pink-d:#C73B76; --on-pink:#3D0520;
+  --sun:#FFC233; --sun-d:#D49500; --on-sun:#3A2A00;
+  --violet:#7357F6; --violet-d:#4E38BD; --on-violet:#FFFFFF;
+  --ok:#128A4E; --okbg:#D9F6E6; --bad:#C92A31; --badbg:#FFE0E1;
+  --sky1:#8FD8FF; --sky2:#E2F7FF; --grass:#8ADF9A; --hill:#6CCB86; --road:#59627A; --win:#CFEFFF; --cloud:#FFFFFF; --orb:#FFC233;
+  --sea:#A9DDF2; --land:#FFF6DE; --found:#8EDB9F; --river:#3E9BD6; --nb:#E6ECF0; --fog:#ECE4D2; --tree:#2F8A55; --sand:#F6E3AE; --sand-d:#C9A24E; --brick:#C8553D; --stone:#A7AFBE; --wood:#9A6A3C; --paper:#FFFFFF;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F1930; --card:#1A2746; --ink:#EEF4FF; --muted:#A3B3D1; --line:#2B3C62;
+  --ok:#5BE39B; --okbg:#123F2B; --bad:#FF8D92; --badbg:#4A1B21;
+  --sky1:#0B1230; --sky2:#2A3875; --grass:#1F5E44; --hill:#184A38; --road:#2A3148; --win:#FFE27A; --cloud:#34447A; --orb:#F4F1DC; --sea:#16305A; --land:#2C3A5E; --found:#237A52; --river:#5AB4F0; --nb:#121D36; --fog:#26304F; --tree:#7FD8A0; --sand:#6B5A34; --sand-d:#C9A24E; --brick:#D9694F; --stone:#8A94A8; --wood:#B07D4C; --paper:#E8EEF8; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0F1930; --card:#1A2746; --ink:#EEF4FF; --muted:#A3B3D1; --line:#2B3C62;
+  --ok:#5BE39B; --okbg:#123F2B; --bad:#FF8D92; --badbg:#4A1B21;
+  --sky1:#0B1230; --sky2:#2A3875; --grass:#1F5E44; --hill:#184A38; --road:#2A3148; --win:#FFE27A; --cloud:#34447A; --orb:#F4F1DC; --sea:#16305A; --land:#2C3A5E; --found:#237A52; --river:#5AB4F0; --nb:#121D36; --fog:#26304F; --tree:#7FD8A0; --sand:#6B5A34; --sand-d:#C9A24E; --brick:#D9694F; --stone:#8A94A8; --wood:#B07D4C; --paper:#E8EEF8; color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#top{display:flex;align-items:center;gap:10px;padding-block:10px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1;margin-right:auto;letter-spacing:-.01em}
+.brand b{color:var(--teal-d)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-weight:800;font-variant-numeric:tabular-nums}
+.coin{width:22px;height:22px;border-radius:50%;background:var(--sun);border:3px solid var(--sun-d);display:inline-block;flex:none}
+.coin.s{width:16px;height:16px;border-width:2px}
+.flame{font-size:1.05rem;padding-left:4px}
+#view{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-block:6px 18px}
+#tabs{display:flex;gap:2px;padding-block:8px 10px;border-top:2px solid var(--line)}
+#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:.68rem;font-weight:800;color:var(--muted)}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#tabs button[aria-current="page"]{background:var(--card);color:var(--teal-d);box-shadow:0 3px 0 var(--line)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:1.9rem;font-weight:800} h2{font-size:1.35rem;font-weight:700} h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.label{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+
+.btn{--c:var(--teal);--d:var(--teal-d);--t:var(--on-teal);background:var(--c);color:var(--t);box-shadow:0 5px 0 var(--d);
+  border-radius:16px;padding:13px 18px;font-family:var(--display);font-weight:700;font-size:1.15rem;line-height:1.15;text-align:center;
+  transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--d)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.pink{--c:var(--pink);--d:var(--pink-d);--t:var(--on-pink)}
+.sun{--c:var(--sun);--d:var(--sun-d);--t:var(--on-sun)}
+.violet{--c:var(--violet);--d:var(--violet-d);--t:var(--on-violet)}
+.ghost{--c:var(--card);--d:var(--line);--t:var(--ink);border:2px solid var(--line)}
+.small{padding:8px 14px;font-size:1rem;border-radius:12px;box-shadow:0 4px 0 var(--d)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;font-weight:700;font-size:.9rem}
+
+/* home */
+.hero{display:flex;align-items:center;gap:14px}
+.hero svg{width:72px;height:72px;flex:none;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.mascot{font-size:4.5rem;line-height:1}
+.streak{display:flex;flex-direction:column;gap:12px}
+.streak .big-n{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;white-space:nowrap;flex:none}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.week span{font-size:.7rem;font-weight:800;color:var(--muted)}
+.week i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);font-style:normal;font-size:.95rem;margin-bottom:2px}
+.week i.on{background:var(--sun);border-color:var(--sun-d)}
+.week i.now{border-color:var(--violet);border-width:3px}
+.bar{flex:1;height:14px;border-radius:999px;background:var(--bg);border:2px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .3s}
+.grades{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.grades button{aspect-ratio:1;border-radius:12px;background:var(--card);border:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:1.15rem}
+.grades button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet-d);color:var(--on-violet);box-shadow:0 3px 0 var(--violet-d)}
+.big{display:flex;align-items:center;gap:14px;text-align:left;padding:16px}
+.big .glyph{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.45);display:grid;place-items:center;font-size:1.6rem;font-weight:800;flex:none}
+.big small{display:block;font-family:var(--body);font-weight:700;font-size:.85rem;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.stats b{display:block;font-family:var(--display);font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:.75rem;font-weight:700;color:var(--muted)}
+
+/* topics */
+.topic{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 4px 0 var(--line)}
+.topic:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.topic .glyph{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.4rem;background:var(--c);color:var(--t);flex:none}
+.topic b{font-family:var(--display);font-size:1.15rem;display:block;line-height:1.15}
+.topic span{font-size:.8rem;color:var(--muted);font-weight:700}
+.badge{margin-left:auto;background:var(--badbg);color:var(--bad);font-weight:800;border-radius:999px;padding:2px 10px;font-size:.85rem;flex:none}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* quiz */
+.qhead{display:flex;align-items:center;gap:10px}
+.x{width:38px;height:38px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:1.1rem;flex:none}
+.timer{font-family:var(--display);font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.question{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1.15;text-align:center;padding:18px 4px;text-wrap:balance}
+.question.long{font-size:1.25rem;font-weight:700;text-align:left}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts .btn{font-size:1.6rem;font-weight:800;padding:22px 8px;min-width:0;overflow-wrap:anywhere}
+.opts.texty .btn{font-size:1.05rem;padding:16px 8px}
+.opts .right{--c:var(--okbg);--d:var(--ok);--t:var(--ok);outline:3px solid var(--ok)}
+.opts .wrong{--c:var(--badbg);--d:var(--bad);--t:var(--bad);outline:3px solid var(--bad)}
+.fb{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;animation:pop .25s}
+.fb.good{background:var(--okbg);color:var(--ok)} .fb.oops{background:var(--badbg);color:var(--bad)}
+.fb h2{color:inherit} .fb p{color:var(--ink)}
+@keyframes pop{from{transform:scale(.94);opacity:.4}}
+.done{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding-top:20px}
+.done svg{width:96px;height:96px;flex:none}
+.score{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1}
+
+/* city */
+.scene{display:block;width:100%;height:auto;flex:none;border-radius:18px;border:2px solid var(--line)}
+.scene .new{animation:rise .7s cubic-bezier(.2,1.5,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rise{from{transform:scale(0)}}
+.scene .ghostslot{fill:none;stroke:var(--gh,var(--ink));stroke-width:1.5;stroke-dasharray:4 3;opacity:.55}
+.scene text{font-family:var(--display);font-weight:800;fill:var(--gh,var(--ink))}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ltpin{cursor:pointer}.ltpin circle{fill:var(--card);stroke:var(--teal-d);stroke-width:2}.ltpin.on circle{stroke:var(--violet);stroke-width:3.2}
+.ltgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.ltgrid button{aspect-ratio:1;border-radius:10px;background:var(--card);border:2px solid var(--line);font-size:1rem;padding:0;min-width:0;display:grid;place-items:center;font-weight:800}
+.ltgrid button[disabled]{opacity:.4}.ltgrid button[aria-pressed="true"]{border-color:var(--violet);box-shadow:0 3px 0 var(--violet-d)}
+.ltbig{font-size:2.6rem;line-height:1;flex:none}
+.ltbig svg,.ltbubic svg{width:1.25em;height:1.25em;display:block}.ltgi svg{width:1.5rem;height:1.5rem;display:block}
+.ltmap .clear{animation:ltclear 1.6s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes ltclear{from{transform:scale(0)}}
+.ltmap .lttrail{animation:lttrail 2s linear infinite}@keyframes lttrail{to{stroke-dashoffset:-12}}
+.ltmap .ltpin{transform-box:fill-box;transform-origin:50% 50%;animation:ltbob 3.4s ease-in-out infinite}
+@keyframes ltbob{50%{transform:translateY(-2.2px)}}
+.ltmap .ltpin.new{animation:ltpop .9s cubic-bezier(.2,1.7,.4,1) both,ltbob 3.4s ease-in-out 1s infinite}
+@keyframes ltpop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.5) rotate(8deg)}100%{transform:none}}
+@keyframes ltjump{40%{transform:translateY(-7px) scale(1.25)}}
+.ltmap .ltpin.next{animation:ltpulse 1.8s ease-in-out infinite}@keyframes ltpulse{50%{transform:scale(1.18)}}
+.ltmap .ltspark{opacity:0;animation:ltspark 1.1s ease-out both}@keyframes ltspark{0%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+.ltmap .ltripple{opacity:0;transform-box:fill-box;transform-origin:center;animation:ltripple 1.3s ease-out 2 both}@keyframes ltripple{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+.ltmap .lttwinkle{transform-box:fill-box;transform-origin:center;animation:lttw 2.6s ease-in-out infinite}@keyframes lttw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.ltmap .ltcloud{animation:ltcloud 46s linear infinite}@keyframes ltcloud{from{transform:translateX(-90px)}to{transform:translateX(420px)}}
+.ltmap .ltwave{animation:ltwave 2.8s ease-in-out infinite alternate}@keyframes ltwave{to{transform:translateX(5px)}}
+.ltmap .ltboat{transform-box:fill-box;transform-origin:50% 100%;animation:ltboat 3s ease-in-out infinite}@keyframes ltboat{25%{transform:rotate(-7deg) translateY(1px)}75%{transform:rotate(6deg) translateY(-1px)}}
+.ltmap .ltwing{transform-box:fill-box;transform-origin:50% 100%;animation:ltflap .5s ease-in-out infinite alternate}@keyframes ltflap{to{transform:scaleY(-.6)}}
+.ltmap .lttrailnew{animation:ltfade 1.2s ease-out .4s both}@keyframes ltfade{from{opacity:0}}
+.ltmap .ltpin.poke0{animation:ltspin .7s cubic-bezier(.2,1.4,.4,1)}@keyframes ltspin{50%{transform:scale(1.35) rotate(180deg)}100%{transform:rotate(360deg)}}
+.ltmap .ltpin.poke1{animation:ltjump .6s cubic-bezier(.2,1.6,.4,1)}
+.ltmap .ltpin.poke2{animation:ltwig .7s ease}@keyframes ltwig{20%{transform:rotate(-18deg) scale(1.25)}40%{transform:rotate(15deg) scale(1.25)}60%{transform:rotate(-10deg) scale(1.15)}80%{transform:rotate(6deg)}}
+.ltmap .ltdust{opacity:0;transform-box:fill-box;transform-origin:center;animation:ltdust .9s ease-out both}@keyframes ltdust{0%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:translateY(-12px) scale(.2) rotate(120deg)}}
+.ltwrap{position:relative}
+.ltbub{position:absolute;z-index:3;width:min(72%,250px);background:var(--card);color:var(--ink);border:2.5px solid var(--violet);border-radius:18px;padding:10px 12px 10px;box-shadow:0 5px 0 var(--violet-d),0 12px 26px rgba(0,0,0,.18);animation:ltbub .5s cubic-bezier(.2,1.6,.4,1) both}
+.ltbub.up{transform-origin:var(--ax) 100%}.ltbub.down{transform-origin:var(--ax) 0}
+@keyframes ltbub{from{opacity:0;transform:scale(.2)}}
+.ltbub::after{content:'';position:absolute;left:calc(var(--ax) - 9px);width:14px;height:14px;background:var(--card);border:2.5px solid var(--violet);transform:rotate(45deg)}
+.ltbub.up::after{bottom:-9px;border-top:0;border-left:0}.ltbub.down::after{top:-9px;border-bottom:0;border-right:0}
+.ltbub b{display:block;font-family:var(--display);font-size:1.05rem;line-height:1.15;padding-right:18px}.ltbub p{margin:3px 0 0;font-size:.9rem;line-height:1.3}
+.ltbubic{font-size:2.2rem;line-height:1;display:inline-block;animation:ltpop .8s cubic-bezier(.2,1.7,.4,1) .15s both,ltfloat 2.4s ease-in-out 1s infinite}@keyframes ltfloat{50%{transform:translateY(-3px) rotate(-5deg)}}
+.ltx{position:absolute;top:4px;right:6px;background:none;border:0;font-size:1.3rem;line-height:1;color:var(--muted);padding:4px;min-width:0;box-shadow:none}
+.ltmore{margin-top:8px;width:100%;background:var(--violet);color:var(--on-violet);border:0;border-radius:12px;padding:7px;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 var(--violet-d)}
+.ltcard{animation:ltcard .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes ltcard{from{opacity:0;transform:translateY(18px) scale(.95)}}
+.ltcard .ltbig{display:inline-block;animation:ltpop .8s cubic-bezier(.2,1.7,.4,1) .1s both}
+.pick button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 0;font-weight:800;font-size:.74rem;min-width:0}
+.pick button em{display:block;font-style:normal;font-size:1.8rem;line-height:1.2}
+.pick button[aria-pressed="true"]{border-color:var(--teal-d);box-shadow:0 4px 0 var(--teal-d);color:var(--teal-d)}
+
+/* leaderboard */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:8px;border-radius:10px;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--violet);color:var(--on-violet)}
+.rank{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px}
+.rank.me{border-color:var(--violet);box-shadow:0 4px 0 var(--violet-d)}
+.rank .pos{width:2ch;text-align:center;font-family:var(--display);font-weight:800;font-size:1.2rem;flex:none}
+.rank .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.15rem;color:#fff;flex:none}
+.rank b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank small{color:var(--muted);font-weight:700}
+.rank .val{display:flex;align-items:center;gap:5px;font-family:var(--display);font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;flex:none}
+
+/* auth */
+.field{display:flex;flex-direction:column;gap:4px;font-weight:800}
+.field input,.compose input{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;min-width:0;width:100%}
+
+/* helper */
+.chat{flex:1;min-height:120px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700}
+.msg.bot{background:var(--card);border:2px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--violet);color:var(--on-violet);align-self:flex-end;border-bottom-right-radius:6px}
+.bothead{display:flex;align-items:center;gap:12px}
+.bothead svg{width:64px;height:64px;flex:none}
+.compose{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}
+.chips button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet-d);color:var(--on-violet)}
+.preview{width:100%;max-height:260px;object-fit:contain;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.drop{border:3px dashed var(--line);border-radius:20px;padding:28px 16px;text-align:center;font-weight:800;display:block;cursor:pointer}
+.drop em{display:block;font-style:normal;font-size:3rem}
+.spin{width:28px;height:28px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--teal);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+
+<div id="app">
+  <header id="top">
+    <div class="brand">Moki<b>Know</b></div>
+    <div class="pill" title="Serija dienomis"><span class="flame">🔥</span><span id="streak">0</span></div>
+    <div class="pill" title="Taškai"><span class="coin"></span><span id="coins">0</span></div>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs" aria-label="Pagrindinis meniu"></nav>
+</div>
+<input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
+
+<script>
+"use strict";
+/* ============ NUSTATYMAS ============
+   Įdiegtai (PWA) versijai: čia įklijuok Apps Script web app /exec nuorodą.
+   Tada veiks prisijungimas, lyderių lentelė ir (jei įrašytas API raktas) robotukas. */
+const API_URL='';
+
+/* ---------- helpers ---------- */
+const h=(t,p,...c)=>{const e=document.createElement(t);for(const k in p||{}){const v=p[k];if(k==='on'){for(const ev in v)e.addEventListener(ev,v[ev])}else if(k==='cls')e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const x of c.flat())if(x!=null&&x!==false)e.append(x);return e};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(n).replace('-','−');
+const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>dstr(Date.now()), yday=()=>dstr(Date.now()-864e5);
+
+/* ---------- state (this phone; the account copy lives on the server) ---------- */
+const KEY='mokiknow-v1', GOAL=10;
+const fresh=()=>({grade:3,coins:0,streak:0,last:'',best:0,days:[],tod:{d:'',n:0},right:0,total:0,mist:[],user:null,subj:'math',world:'city',seenBy:{},aiOk:false,hintOff:false});
+let S=fresh();
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!S.seenBy)S.seenBy={city:S.seen||0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const curStreak=()=>(S.last===today()||S.last===yday())?S.streak:0;
+const todayN=()=>S.tod&&S.tod.d===today()?S.tod.n:0;
+let screen=S.user?'home':'auth', quiz=null, openTopic=null, timerId=null, chat=[], photo=null, photoQs=null, photoBusy=false, photoErr='';
+let board={rows:null,state:'idle',mode:'coins'}, logoutArmed=false;
+
+/* ---------- environment ---------- */
+const hasGAS=()=>typeof google!=='undefined'&&google.script&&google.script.run;
+const inClaude=()=>!!(window.claude&&window.claude.use);
+const hasBackend=()=>!!hasGAS()||!!API_URL;
+const aiOn=()=>inClaude()||(hasBackend()&&S.aiOk);
+const standalone=()=>!inClaude()&&!hasGAS();
+async function api(p){
+  if(hasGAS())return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(p));
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
+  return r.json();
+}
+const pubState=()=>({coins:S.coins,streak:S.streak,last:S.last,best:S.best,grade:S.grade,right:S.right,total:S.total,stat:S.stat||{}});
+function applyServer(st){if(!st)return;
+  S.coins=Math.max(S.coins,+st.coins||0);S.best=Math.max(S.best,+st.best||0);S.right=Math.max(S.right,+st.right||0);S.total=Math.max(S.total,+st.total||0);
+  if(String(st.last||'')>S.last){S.streak=+st.streak||0;S.last=String(st.last)}
+  if(+st.grade>=1&&+st.grade<=8)S.grade=+st.grade;
+  if(st.stat&&typeof st.stat==='object'){S.stat=S.stat||{};for(const k in SUBJ){const a=S.stat[k]||{r:0,t:0},b=st.stat[k]||{};const r=Math.max(a.r,+b.r||0),tt=Math.max(a.t,+b.t||0,r);if(tt)S.stat[k]={r,t:tt}}}}
+function syncNow(){
+  if(!S.user||!S.user.token||!hasBackend())return Promise.resolve();
+  return api({action:'sync',name:S.user.name,token:S.user.token,state:pubState()}).then(r=>{
+    if(r&&r.ai!=null&&!!r.ai!==S.aiOk){S.aiOk=!!r.ai;save();if(screen!=='quiz'&&screen!=='bot')render()}
+    if(r&&r.error==='BAD_TOKEN'){S.user=null;save();go('auth')}
+  }).catch(()=>{});
+}
+async function shareApp(btn){
+  const url=location.href.split('#')[0];
+  try{if(navigator.share){await navigator.share({title:'MokiKnow',text:'Pabandyk MokiKnow – matematikos treniruoklį!',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);btn.textContent='Nuoroda nukopijuota'}catch(e){btn.textContent=url}
+}
+
+/* ---------- content: topics and task generators ---------- */
+const TOPICS=[
+ {id:'add',n:'Sudėtis',ic:'+',min:1,col:'',rule:'Sudėtis – tai skaičių jungimas į vieną sumą. Didelius skaičius sudėk skyriais: vienetus su vienetais, dešimtis su dešimtimis, šimtus su šimtais. Jei vienetų susidaro 10 ar daugiau, vieną dešimtį perkelk į kitą skyrių.'},
+ {id:'sub',n:'Atimtis',ic:'−',min:1,col:'pink',rule:'Atimtis parodo, kiek lieka, kai iš skaičiaus ką nors paimame. Atimk skyriais. Jei vienetų neužtenka, pasiskolink vieną dešimtį. Pasitikrink sudėtimi: skirtumas + atėminys = turinys.'},
+ {id:'mul',n:'Daugyba',ic:'×',min:2,col:'sun',rule:'Daugyba – tai tas pats skaičius, sudėtas kelis kartus. 2 × 3 = 6, nes 2 + 2 + 2 = 6. Dauginamuosius galima sukeisti vietomis: 4 × 7 = 7 × 4. Didelį skaičių daugink dalimis: 23 × 4 = 20 × 4 + 3 × 4.'},
+ {id:'div',n:'Dalyba',ic:':',min:3,col:'violet',rule:'Dalyba – tai dalijimas po lygiai. 12 : 3 = 4, nes 4 × 3 = 12. Dalyba ir daugyba yra atvirkštiniai veiksmai, todėl atsakymą visada gali patikrinti daugyba. Dalyti iš nulio negalima.'},
+ {id:'word',n:'Tekstiniai uždaviniai',ic:'Aa',min:1,col:'',rule:'1. Perskaityk uždavinį iki galo. 2. Rask, ko klausiama. 3. Išsirašyk skaičius. 4. Nuspręsk, kokio veiksmo reikia: „iš viso“ dažniausiai reiškia sudėtį arba daugybą, „liko“ – atimtį, „po lygiai“ – dalybą. 5. Pasitikrink, ar atsakymas logiškas.'},
+ {id:'frac',n:'Trupmenos',ic:'½',min:5,col:'pink',rule:'Trupmena rodo visumos dalį: vardiklis (apačioje) – į kiek lygių dalių padalyta, skaitiklis (viršuje) – kiek dalių paimta. Trupmenas su vienodais vardikliais sudėk taip: sudėk skaitiklius, vardiklį palik tą patį. Norėdamas rasti skaičiaus dalį, padalyk iš vardiklio ir padaugink iš skaitiklio.'},
+ {id:'pct',n:'Procentai',ic:'%',min:6,col:'sun',rule:'Procentas – tai šimtoji skaičiaus dalis. 1 % iš 200 yra 2. Norėdamas rasti kelis procentus, pirmiausia rask 1 % (padalyk iš 100), tada padaugink. Verta atsiminti: 50 % – pusė, 25 % – ketvirtis, 10 % – dešimtadalis.'},
+ {id:'eq',n:'Lygtys',ic:'x',min:6,col:'violet',rule:'Lygtis – tai lygybė su nežinomuoju x. Tikslas – palikti x vieną. Ką darai vienoje lygybės pusėje, daryk ir kitoje: perkeldamas narį į kitą pusę keisk jo ženklą, o tada padalyk iš skaičiaus prie x. Pabaigoje įstatyk atsakymą ir pasitikrink.'},
+ {id:'pow',n:'Laipsniai ir šaknys',ic:'x²',min:7,col:'',rule:'Laipsnis rodo, kiek kartų skaičius dauginamas iš savęs: 5² = 5 × 5 = 25, 2³ = 2 × 2 × 2 = 8. Kvadratinė šaknis – atvirkštinis veiksmas: √49 = 7, nes 7 × 7 = 49.'}
+];
+const curSubj=()=>SUBJ[S.subj]?S.subj:'math';
+const topicsFor=g=>TOPICS.filter(t=>t.s===curSubj()&&t.min<=g);
+function options(ans,neg){
+  const big=Math.abs(ans)>200, d=shuffle([1,-1,2,-2,10,-10,big?100:3,big?-100:-3,big?20:5,big?-20:-5]);
+  const out=[ans];
+  for(const x of d){const v=ans+x;if(out.length<4&&!out.includes(v)&&(neg||v>=0))out.push(v)}
+  for(let k=4;out.length<4;k++)if(!out.includes(ans+k))out.push(ans+k);
+  return shuffle(out).map(fmt);
+}
+const mk=(t,q,ans,expl,neg)=>({t,q,a:fmt(ans),opts:options(ans,neg),expl});
+const GEN={
+ add(g){const [a,b]=g<=1?[R(1,10),R(1,10)]:g==2?[R(10,49),R(10,49)]:g==3?[R(100,499),R(100,499)]:[R(1000,4999),R(1000,4999)];
+   return mk('add',`Kiek yra ${a} + ${b}?`,a+b,g<=1?`Pradėk nuo ${a} ir suskaičiuok dar ${b} pirmyn. Gausi ${a+b}.`:`Sudėk skyriais: vienetus su vienetais, dešimtis su dešimtimis. ${a} + ${b} = ${a+b}.`)},
+ sub(g){if(g>=6&&R(0,1)){const a=R(2,30),b=R(2,30);return mk('sub',`Kiek yra ${a} − ${a+b}?`,-b,`Atimame daugiau, negu turime, todėl atsakymas neigiamas. ${a+b} − ${a} = ${b}, vadinasi, ${a} − ${a+b} = −${b}.`,true)}
+   const [a,b]=g<=1?[R(1,10),R(1,10)]:g==2?[R(10,49),R(10,49)]:g==3?[R(100,499),R(100,499)]:[R(1000,4999),R(1000,4999)];
+   return mk('sub',`Kiek yra ${a+b} − ${b}?`,a,g<=1?`Pradėk nuo ${a+b} ir suskaičiuok ${b} atgal. Gausi ${a}.`:`Atimk skyriais. Pasitikrink sudėtimi: ${a} + ${b} = ${a+b}.`)},
+ mul(g){if(g<=3){const a=g<=2?R(2,5):R(2,10),b=g<=2?R(1,10):R(2,10);return mk('mul',`Kiek yra ${a} × ${b}?`,a*b,`${a} × ${b} reiškia, kad ${a} sudedame ${b} kartus. Gauname ${a*b}.`)}
+   const a=g==4?R(11,99):R(11,30),b=g==4?R(2,9):R(11,30),t=Math.floor(a/10)*10,o=a%10;
+   return mk('mul',`Kiek yra ${a} × ${b}?`,a*b,`Daugink dalimis: ${t} × ${b} = ${t*b} ir ${o} × ${b} = ${o*b}. Sudėk: ${t*b} + ${o*b} = ${a*b}.`)},
+ div(g){const b=g<=3?R(2,10):g==4?R(2,9):R(11,25),r=g<=3?R(2,10):g==4?R(11,99):R(11,40);
+   return mk('div',`Kiek yra ${b*r} : ${b}?`,r,`Ieškok skaičiaus, kurį padauginęs iš ${b} gausi ${b*r}. ${r} × ${b} = ${b*r}, todėl atsakymas ${r}.`)},
+ word(g){const o=[
+   ()=>{const a=R(2,9),b=R(2,9);return mk('word',`Mantas turėjo ${a} saldainius. Draugas jam davė dar ${b}. Kiek saldainių Mantas turi dabar?`,a+b,`Sudėk tai, ką Mantas turėjo, ir tai, ką gavo: ${a} + ${b} = ${a+b}.`)},
+   ()=>{const a=R(4,9),b=R(2,a-1);return mk('word',`Ant šakos tupėjo ${a} paukščiai. ${b} nuskrido. Kiek paukščių liko ant šakos?`,a-b,`Iš visų paukščių atimk nuskridusius: ${a} − ${b} = ${a-b}.`)}];
+   if(g>=2)o.push(()=>{const a=R(2,9),b=R(2,9);return mk('word',`Ant stalo buvo ${a} lėkštės. Kiekvienoje lėkštėje gulėjo po ${b} obuolius. Kiek obuolių iš viso buvo ant stalo?`,a*b,`Įsivaizduok ${a} lėkštes, kiekvienoje po ${b} obuolius. Daugink: ${a} × ${b} = ${a*b}.`)});
+   if(g>=3)o.push(()=>{const k=pick([2,5]),per=k==5?2*R(1,8):5*R(1,8),n=k*per;return mk('word',`Mokytoja po lygiai išdalijo ${n} sąsiuvinių ${k} mokiniams. Kiek sąsiuvinių gavo kiekvienas mokinys?`,per,`„Po lygiai“ reiškia dalybą: ${n} : ${k} = ${per}.`)});
+   if(g>=4)o.push(()=>{const a=R(4,12),b=R(2,9);return mk('word',`Bilietas į kiną kainuoja ${a} €. Šeima perka ${b} bilietus. Kiek eurų sumokės šeima?`,a*b,`Vieno bilieto kainą padaugink iš bilietų skaičiaus: ${a} × ${b} = ${a*b} €.`)});
+   if(g>=5)o.push(()=>{const v=R(5,12)*10,t=R(2,9);return mk('word',`Traukinys važiuoja ${v} km/h greičiu. Kiek kilometrų jis nuvažiuos per ${t} valandas?`,v*t,`Kelias = greitis × laikas: ${v} × ${t} = ${v*t} km.`)});
+   if(g>=6)o.push(()=>{const p=R(2,10)*20,n=pick([10,20,25,50]),d=p*n/100;return mk('word',`Striukė kainavo ${p} €. Jai taikoma ${n} % nuolaida. Kiek eurų striukė kainuoja dabar?`,p-d,`Nuolaida: ${n} % iš ${p} yra ${d} €. Nauja kaina: ${p} − ${d} = ${p-d} €.`)});
+   return pick(o.slice(-3))()},
+ frac(g){if(g<=5||R(0,2)==0){const d=R(5,12),x=R(1,d-2),y=R(1,d-1-x),s=x+y;
+     return {t:'frac',q:`Kiek yra ${x}/${d} + ${y}/${d}?`,a:`${s}/${d}`,opts:shuffle([`${s}/${d}`,`${s}/${2*d}`,`${s+1}/${d}`,`${Math.abs(x-y)||s+2}/${d}`]),expl:`Vardikliai vienodi, todėl sudedame tik skaitiklius: ${x} + ${y} = ${s}. Vardiklis lieka ${d}. Atsakymas ${s}/${d}.`}}
+   const d=pick([2,3,4,5,8,10]),n=R(1,d-1),k=R(2,12),w=d*k;
+   return mk('frac',`Kiek yra ${n}/${d} iš ${w}?`,n*k,`Padalyk ${w} iš ${d}: gausi ${k} (tai viena dalis). Padaugink iš ${n}: ${k} × ${n} = ${n*k}.`)},
+ pct(g){const p=pick(g<=6?[10,20,25,50,75]:[5,10,15,20,25,30,40,50,75]),x=R(1,20)*20,a=x*p/100;
+   return mk('pct',`Kiek yra ${p} % iš ${x}?`,a,`1 % iš ${x} yra ${String(x/100).replace('.',',')}. Padaugink iš ${p} ir gausi ${a}.`)},
+ eq(g){if(g<=6){const x=R(2,20),b=R(2,30);return mk('eq',`x + ${b} = ${x+b}. Kam lygus x?`,x,`Perkelk ${b} į kitą pusę su priešingu ženklu: x = ${x+b} − ${b} = ${x}.`)}
+   const a=R(2,9),x=pick([R(-9,-1),R(1,12)]),b=R(1,20),c=a*x+b;
+   return mk('eq',`${a}x + ${b} = ${fmt(c)}. Kam lygus x?`,x,`Atimk ${b} iš abiejų pusių: ${a}x = ${fmt(c-b)}. Padalyk iš ${a}: x = ${fmt(x)}.`,true)},
+ pow(g){const k=R(0,g>=8?2:1);
+   if(k==0){const a=R(2,12);return mk('pow',`Kiek yra ${a}²?`,a*a,`${a}² reiškia ${a} × ${a} = ${a*a}.`)}
+   if(k==1){const a=R(2,5);return mk('pow',`Kiek yra ${a}³?`,a**3,`${a}³ reiškia ${a} × ${a} × ${a} = ${a**3}.`)}
+   const a=R(2,15);return mk('pow',`Kiek yra √${a*a}?`,a,`Ieškok skaičiaus, kurį padauginęs iš savęs gausi ${a*a}. ${a} × ${a} = ${a*a}, todėl atsakymas ${a}.`)}
+};
+/* ---------- other subjects: Lithuanian, English, history, nature ---------- */
+const SUBJ={math:'Matematika',lt:'Lietuvių k.',en:'Anglų k.',hist:'Istorija',nat:'Gamta'};
+TOPICS.forEach(t=>{t.s='math'});
+/* row = [klausimas, teisingas, klaidingas, klaidingas, klaidingas, nuo kurios klasės, paaiškinimas] */
+const bank=(t,rows)=>g=>{const ok=rows.filter(r=>(r[5]||1)<=g),r=pick(ok.length?ok:rows);return {t,q:r[0],a:r[1],opts:shuffle(r.slice(1,5)),expl:r[6]||`Teisingas atsakymas: ${r[1].replace(/\.$/,'')}.`}};
+const others=(all,a,n)=>shuffle([...new Set(all)].filter(x=>x!==a)).slice(0,n||3);
+const Q=w=>`„${w}“`;
+
+/* --- Lietuvių kalba --- */
+const SYL=['ma-ma','sau-lė','mo-kyk-la','ka-ti-nas','pieš-tu-kas','na-mas','au-to-mo-bi-lis','šuo','lie-tus','drau-gas','o-buo-lys','kom-piu-te-ris','te-le-fo-nas','gė-lė','van-duo','kny-ga','miš-kas','ba-na-nas','pie-nas','vy-tu-rys','ra-šik-lis','du-rys','sta-las','pa-va-sa-ris','vai-vo-rykš-tė'];
+const VOW=['a','ą','e','ę','ė','i','į','y','o','u','ų','ū'],CONS=['b','c','č','d','g','k','l','m','n','p','r','s','š','t','v','z','ž'];
+const SPELL=[['ąžuolas','ažuolas'],['žąsis','žasis'],['mįslė','mislė'],['grįžti','grižti'],['kąsnis','kasnis'],['drąsus','drasus'],['tęsti','testi'],['spręsti','spresti'],['sąsiuvinis','sasiuvinis'],['pieštukas','pėštukas'],['šiandien','šendien'],['ačiū','ačiu'],['gyvūnas','gyvunas'],['žvirblis','žvyrblis'],['mokykla','mokikla'],['rugsėjis','rugsejis'],['švęsti','švesti'],['lįsti','listi'],['pavasaris','pavasarys'],['obuolys','obuolis'],['kiškis','kyškis'],['lydeka','lideka'],['ežys','ežis'],['dviratis','dviratys'],['mėnulis','mėnulys'],['sūris','suris'],['ąsotis','asotis'],['žuvėdra','žuvedra'],['pelėda','peleda'],['šeštadienis','šeštadenis'],['knyga','kniga']];
+const ANT=[['didelis','mažas'],['aukštas','žemas'],['šiltas','šaltas'],['greitas','lėtas'],['linksmas','liūdnas'],['šviesus','tamsus'],['sunkus','lengvas'],['senas','jaunas'],['ilgas','trumpas'],['storas','plonas'],['diena','naktis'],['pradžia','pabaiga'],['draugas','priešas'],['tiesa','melas'],['stiprus','silpnas'],['švarus','purvinas'],['tylus','garsus'],['platus','siauras'],['gilus','seklus'],['turtingas','vargingas']];
+const SYN=[['linksmas','džiugus'],['drąsus','narsus'],['kalbėti','šnekėti'],['žiūrėti','stebėti'],['bėgti','lėkti'],['gražus','dailus'],['protingas','išmintingas'],['namas','būstas'],['liūdnas','nusiminęs'],['didelis','stambus']];
+const POS={daiktavardis:['namas','upė','draugas','saulė','knyga','miškas','mokytoja','lietus'],veiksmažodis:['bėga','skaito','rašė','miega','dainuos','žaidžia','piešia','valgo'],'būdvardis':['gražus','žalias','saldi','aukštas','linksma','šaltas','greitas','mažas'],skaitvardis:['penki','trečias','dešimt','du','septintas','šimtas'],prieveiksmis:['greitai','šiandien','gražiai','toli','vakar','tyliai'],'įvardis':['aš','tu','jis','mes','jūs','jie'],prielinksnis:['ant','po','prie','už','iš','su'],jungtukas:['ir','bet','nes','kad','arba']};
+const POS_E={daiktavardis:'Daiktavardis įvardija daiktą ar reiškinį ir atsako į klausimą kas?',veiksmažodis:'Veiksmažodis reiškia veiksmą: ką veikia? ką veikė?','būdvardis':'Būdvardis reiškia ypatybę: koks? kokia?',skaitvardis:'Skaitvardis reiškia skaičių arba eilę: kiek? kelintas?',prieveiksmis:'Prieveiksmis nusako veiksmo aplinkybes: kaip? kada? kur?','įvardis':'Įvardis nurodo asmenį ar daiktą jo neįvardydamas.',prielinksnis:'Prielinksnis eina prieš linksniuojamą žodį ir sieja jį su kitais žodžiais.',jungtukas:'Jungtukas jungia žodžius arba sakinius.'};
+const CASEQ={vardininkas:'kas?',kilmininkas:'ko?',naudininkas:'kam?',galininkas:'ką?','įnagininkas':'kuo?',vietininkas:'kur? kame?'};
+const CASEF=[['draugui','naudininkas'],['draugą','galininkas'],['draugo','kilmininkas'],['draugu','įnagininkas'],['mieste','vietininkas'],['mokyklai','naudininkas'],['mokykloje','vietininkas'],['knygą','galininkas'],['šunimi','įnagininkas'],['stalui','naudininkas'],['miške','vietininkas'],['saulę','galininkas'],['brolio','kilmininkas'],['mamai','naudininkas'],['pieštuku','įnagininkas'],['upėje','vietininkas']];
+Object.assign(GEN,{
+ ltsyl(g){const k=R(0,3);
+   if(k==0){const v=pick(VOW);return {t:'ltsyl',q:'Kuri iš šių raidžių yra balsė?',a:v,opts:shuffle([v,...others(CONS,v)]),expl:`Balsės: a, ą, e, ę, ė, i, į, y, o, u, ų, ū. Raidė ${Q(v)} yra balsė.`}}
+   if(k==1){const c=pick(CONS);return {t:'ltsyl',q:'Kuri iš šių raidžių yra priebalsė?',a:c,opts:shuffle([c,...others(VOW,c)]),expl:`Raidė ${Q(c)} yra priebalsė. Kitos trys – balsės.`}}
+   const s=pick(SYL),w=s.replace(/-/g,''),n=s.split('-').length;
+   return {t:'ltsyl',q:`Kiek skiemenų yra žodyje ${Q(w)}?`,a:String(n),opts:shuffle([n,...others([1,2,3,4,5],n)]).map(String),expl:`Skiemenuojame taip: ${s}. Iš viso skiemenų: ${n}.`}},
+ ltspell(){const p=pick(SPELL);return {t:'ltspell',q:'Kuris žodis parašytas taisyklingai?',a:p[0],opts:shuffle(p.slice()),expl:`Taisyklingai rašome ${Q(p[0])}.`}},
+ ltant(){const p=pick(ANT),d=R(0,1),w=p[d],a=p[1-d];return {t:'ltant',q:`Kuris žodis yra priešingos reikšmės žodžiui ${Q(w)}?`,a,opts:shuffle([a,...others(ANT.map(x=>x[1-d]),a)]),expl:`${Q(w)} ir ${Q(a)} yra priešingos reikšmės žodžiai (antonimai).`}},
+ ltsyn(){const p=pick(SYN),d=R(0,1),w=p[d],a=p[1-d];return {t:'ltsyn',q:`Kuris žodis reiškia beveik tą patį kaip ${Q(w)}?`,a,opts:shuffle([a,...others(SYN.filter(x=>x!==p).map(x=>x[R(0,1)]),a)]),expl:`${Q(w)} ir ${Q(a)} yra artimos reikšmės žodžiai (sinonimai).`}},
+ ltpos(g){const ks=Object.keys(POS).slice(0,g>=5?8:4),k=pick(ks),w=pick(POS[k]);return {t:'ltpos',q:`Kokia kalbos dalis yra žodis ${Q(w)}?`,a:k,opts:shuffle([k,...others(ks,k)]),expl:POS_E[k]}},
+ ltcase(){const ks=Object.keys(CASEQ);
+   if(R(0,2)==0){const k=pick(ks),a=CASEQ[k];return {t:'ltcase',q:`Į kurį klausimą atsako ${k}?`,a,opts:shuffle([a,...others(Object.values(CASEQ),a)]),expl:`${k[0].toUpperCase()+k.slice(1)} atsako į klausimą ${a}`}}
+   const p=pick(CASEF);return {t:'ltcase',q:`Kuriuo linksniu parašytas žodis ${Q(p[0])}?`,a:p[1],opts:shuffle([p[1],...others(ks,p[1])]),expl:`${Q(p[0])} atsako į klausimą ${CASEQ[p[1]]} Tai ${p[1]}.`}}
+});
+
+/* --- Anglų kalba --- */
+const EN1=[[['šuo','dog'],['katė','cat'],['paukštis','bird'],['žuvis','fish'],['arklys','horse'],['karvė','cow'],['kiaulė','pig'],['avis','sheep'],['pelė','mouse'],['meška','bear']],
+ [['raudona','red'],['mėlyna','blue'],['žalia','green'],['geltona','yellow'],['juoda','black'],['balta','white'],['ruda','brown'],['oranžinė','orange'],['rožinė','pink'],['violetinė','purple']],
+ [['knyga','book'],['pieštukas','pencil'],['mokytojas','teacher'],['stalas','table'],['kėdė','chair'],['mokykla','school'],['langas','window'],['durys','door']],
+ [['mama','mother'],['tėtis','father'],['brolis','brother'],['sesuo','sister'],['močiutė','grandmother'],['senelis','grandfather']],
+ [['obuolys','apple'],['duona','bread'],['pienas','milk'],['vanduo','water'],['sūris','cheese'],['kiaušinis','egg']],
+ [['galva','head'],['ranka','hand'],['koja','leg'],['akis','eye'],['ausis','ear'],['nosis','nose']]];
+const EN2=[[['bėgti','run'],['valgyti','eat'],['gerti','drink'],['miegoti','sleep'],['skaityti','read'],['rašyti','write'],['plaukti','swim'],['dainuoti','sing'],['šokti','dance'],['žaisti','play']],
+ [['didelis','big'],['mažas','small'],['greitas','fast'],['lėtas','slow'],['laimingas','happy'],['liūdnas','sad'],['šaltas','cold'],['karštas','hot'],['naujas','new'],['senas','old']],
+ [['pirmadienis','Monday'],['antradienis','Tuesday'],['trečiadienis','Wednesday'],['ketvirtadienis','Thursday'],['penktadienis','Friday'],['šeštadienis','Saturday'],['sekmadienis','Sunday']]];
+const ENNUM=['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const IRR=[['go','went'],['see','saw'],['eat','ate'],['have','had'],['make','made'],['take','took'],['come','came'],['write','wrote'],['buy','bought'],['run','ran'],['drink','drank'],['give','gave'],['know','knew'],['think','thought'],['say','said']];
+const PLUR=[['cat','cats'],['dog','dogs'],['box','boxes'],['bus','buses'],['baby','babies'],['city','cities'],['child','children'],['man','men'],['woman','women'],['tooth','teeth'],['foot','feet'],['mouse','mice'],['day','days'],['toy','toys'],['sheep','sheep']];
+const vocab=(t,cats)=>()=>{const c=pick(cats),p=pick(c),d=R(0,1);
+  return d?{t,q:`Kaip angliškai ${Q(p[0])}?`,a:p[1],opts:shuffle([p[1],...others(c.map(x=>x[1]),p[1])]),expl:`${Q(p[0])} angliškai – ${Q(p[1])}.`}
+          :{t,q:`Ką lietuviškai reiškia ${Q(p[1])}?`,a:p[0],opts:shuffle([p[0],...others(c.map(x=>x[0]),p[0])]),expl:`${Q(p[1])} lietuviškai – ${Q(p[0])}.`}};
+const fill=(t,rows,expl)=>()=>{const r=pick(rows);return {t,q:'Įrašyk tinkamą žodį: '+r[0],a:r[1],opts:shuffle(r.slice(1,5)),expl:`${r[0].replace('___',r[1])} ${expl}`}};
+Object.assign(GEN,{
+ envoc:vocab('envoc',EN1),
+ envoc2:vocab('envoc2',EN2),
+ ennum(){const n=R(1,20),w=ENNUM[n-1];return R(0,1)?{t:'ennum',q:`Kaip angliškai skaičius ${n}?`,a:w,opts:shuffle([w,...others(ENNUM,w)]),expl:`${n} angliškai – ${Q(w)}.`}
+   :{t:'ennum',q:`Kuris skaičius yra ${Q(w)}?`,a:String(n),opts:shuffle([n,...others(ENNUM.map((_,i)=>i+1),n)]).map(String),expl:`${Q(w)} – tai ${n}.`}},
+ enbe:fill('enbe',[['I ___ a student.','am','is','are','be'],['She ___ my sister.','is','am','are','be'],['They ___ at school.','are','is','am','be'],['We ___ friends.','are','is','am','be'],['He ___ ten years old.','is','are','am','be'],['You ___ very kind.','are','is','am','be'],['It ___ a big dog.','is','are','am','be'],['My parents ___ at home.','are','is','am','be'],['___ you ready?','Are','Is','Am','Be'],['The cat ___ black.','is','are','am','be'],['I ___ not tired.','am','is','are','be'],['Tom and Anna ___ in the park.','are','is','am','be']],'Taisyklė: I – am; he, she, it – is; we, you, they – are.'),
+ enplur(){const p=pick(PLUR),s=p[0];return {t:'enplur',q:`Kokia yra žodžio ${Q(s)} daugiskaita?`,a:p[1],opts:shuffle([p[1],...others([s+'s',s+'es',s.replace(/y$/,'')+'ies',s+'en',s],p[1])]),expl:`${Q(s)} daugiskaita – ${Q(p[1])}.`}},
+ enps:fill('enps',[['She ___ football every day.','plays','play','playing','played'],['I ___ milk every morning.','drink','drinks','drinking','drank'],['He ___ to school by bus.','goes','go','going','gone'],['They ___ in Vilnius.','live','lives','living','is live'],['My mother ___ in a hospital.','works','work','working','is work'],['We ___ English on Mondays.','have','has','having','is have'],['Tom ___ like fish.',"doesn't","don't","isn't","aren't"],['___ you like pizza?','Do','Does','Are','Is'],['___ she speak English?','Does','Do','Is','Are'],['The sun ___ in the east.','rises','rise','rising','is rise'],['My cat ___ a lot.','sleeps','sleep','sleeping','slept'],['I ___ like spiders.',"don't","doesn't","am not","isn't"]],'Present Simple: su he, she, it prie veiksmažodžio pridedame -s arba -es, o klausimams ir neiginiams vartojame does / doesn\'t.'),
+ enirr(){const p=pick(IRR);return {t:'enirr',q:`Koks yra veiksmažodžio ${Q(p[0])} būtasis laikas (Past Simple)?`,a:p[1],opts:shuffle([p[1],p[0]+'ed',...others(IRR.map(x=>x[1]),p[1],2)]),expl:`${Q(p[0])} yra netaisyklingasis veiksmažodis: ${p[0]} – ${p[1]}.`}}
+});
+
+/* --- Istorija --- */
+Object.assign(GEN,{
+ hsym:bank('hsym',[
+  ['Kokios yra Lietuvos vėliavos spalvos (nuo viršaus)?','geltona, žalia, raudona','raudona, balta, žalia','mėlyna, geltona, raudona','žalia, balta, raudona'],
+  ['Kas pavaizduota Lietuvos herbe?','Vytis','erelis','liūtas','lokys'],
+  ['Kaip vadinasi Lietuvos himnas?','„Tautiška giesmė“','„Lietuva brangi“','„Kur bėga Šešupė“','„Žemėj Lietuvos“'],
+  ['Kas parašė Lietuvos himną?','Vincas Kudirka','Maironis','Jonas Basanavičius','Kristijonas Donelaitis',2],
+  ['Kokia yra Lietuvos sostinė?','Vilnius','Kaunas','Klaipėda','Trakai'],
+  ['Ką švenčiame vasario 16-ąją?','Lietuvos valstybės atkūrimo dieną','Lietuvos nepriklausomybės atkūrimo dieną','Valstybės (Mindaugo karūnavimo) dieną','Laisvės gynėjų dieną',2,'Vasario 16-oji – Lietuvos valstybės atkūrimo diena (1918 m.). Kovo 11-oji – Nepriklausomybės atkūrimo diena (1990 m.).'],
+  ['Ką švenčiame kovo 11-ąją?','Lietuvos nepriklausomybės atkūrimo dieną','Lietuvos valstybės atkūrimo dieną','Valstybės (Mindaugo karūnavimo) dieną','Laisvės gynėjų dieną',2,'Kovo 11-oji – Nepriklausomybės atkūrimo diena (1990 m.). Vasario 16-oji – Valstybės atkūrimo diena (1918 m.).'],
+  ['Ką švenčiame liepos 6-ąją?','Valstybės (Mindaugo karūnavimo) dieną','Lietuvos valstybės atkūrimo dieną','Žolinę','Laisvės gynėjų dieną',2],
+  ['Kada minima Laisvės gynėjų diena?','sausio 13 d.','vasario 16 d.','kovo 11 d.','liepos 6 d.',3],
+  ['Kuriame mieste stovi Gedimino pilies bokštas?','Vilniuje','Kaune','Trakuose','Klaipėdoje'],
+  ['Kuris paukštis yra Lietuvos nacionalinis paukštis?','baltasis gandras','gulbė','erelis','kregždė'],
+  ['Kuri pilis stovi saloje Galvės ežere?','Trakų pilis','Kauno pilis','Medininkų pilis','Biržų pilis',2]
+ ]),
+ hlt:bank('hlt',[
+  ['Kuriais metais pirmą kartą paminėtas Lietuvos vardas?','1009 m.','1253 m.','1323 m.','1410 m.'],
+  ['Kas buvo vienintelis karūnuotas Lietuvos karalius?','Mindaugas','Gediminas','Vytautas','Algirdas'],
+  ['Kuriais metais karūnuotas Mindaugas?','1253 m.','1009 m.','1387 m.','1410 m.'],
+  ['Kuris valdovas laikomas Vilniaus įkūrėju?','Gediminas','Mindaugas','Kęstutis','Jogaila'],
+  ['Kuriais metais Vilnius pirmą kartą paminėtas rašytiniuose šaltiniuose?','1323 m.','1253 m.','1410 m.','1569 m.'],
+  ['Kuriais metais įvyko Žalgirio mūšis?','1410 m.','1387 m.','1323 m.','1569 m.'],
+  ['Kas vadovavo Lietuvos kariuomenei Žalgirio mūšyje?','Vytautas','Mindaugas','Gediminas','Algirdas'],
+  ['Ką Žalgirio mūšyje nugalėjo Lietuvos ir Lenkijos kariuomenės?','Kryžiuočių ordiną','Aukso ordą','Švedijos kariuomenę','Maskvos kunigaikštystę'],
+  ['Kuriais metais Lietuva priėmė krikštą?','1387 m.','1253 m.','1410 m.','1009 m.',5],
+  ['Kuris Lietuvos didysis kunigaikštis tapo Lenkijos karaliumi?','Jogaila','Vytautas','Kęstutis','Gediminas',5],
+  ['Kuriais metais sudaryta Liublino unija?','1569 m.','1410 m.','1795 m.','1387 m.',5],
+  ['Kokia valstybė susikūrė po Liublino unijos?','Abiejų Tautų Respublika','Lietuvos Karalystė','Kijevo Rusia','Livonija',5],
+  ['Kuriais metais įkurtas Vilniaus universitetas?','1579 m.','1323 m.','1795 m.','1918 m.',5],
+  ['Kas parengė pirmąją lietuvišką knygą?','Martynas Mažvydas','Kristijonas Donelaitis','Mikalojus Daukša','Simonas Daukantas'],
+  ['Kuriais metais išleista pirmoji lietuviška knyga?','1547 m.','1410 m.','1579 m.','1795 m.',5],
+  ['Kuriais metais įvyko trečiasis Abiejų Tautų Respublikos padalijimas?','1795 m.','1569 m.','1863 m.','1918 m.',6],
+  ['Kiek metų truko lietuviškos spaudos lotyniškais rašmenimis draudimas?','40 metų','10 metų','25 metus','100 metų',5,'Spaudos draudimas truko nuo 1864 iki 1904 m., tai yra 40 metų.'],
+  ['Kaip vadinami žmonės, slapta gabenę lietuviškas knygas spaudos draudimo metais?','knygnešiai','partizanai','sukilėliai','savanoriai'],
+  ['Kada paskelbtas Lietuvos Nepriklausomybės Aktas?','1918 m. vasario 16 d.','1990 m. kovo 11 d.','1253 m. liepos 6 d.','1991 m. sausio 13 d.'],
+  ['Kas pirmininkavo Lietuvos Tarybai, kai buvo pasirašytas Vasario 16-osios aktas?','Jonas Basanavičius','Antanas Smetona','Vincas Kudirka','Kazys Grinius',5],
+  ['Kas buvo pirmasis Lietuvos prezidentas?','Antanas Smetona','Jonas Basanavičius','Aleksandras Stulginskis','Kazys Grinius',5],
+  ['Kuris miestas tarpukariu buvo laikinoji Lietuvos sostinė?','Kaunas','Klaipėda','Šiauliai','Panevėžys'],
+  ['Kurie lakūnai 1933 m. lėktuvu „Lituanica“ perskrido Atlantą?','Darius ir Girėnas','Dobkevičius ir Gustaitis','Kairys ir Vaičkus','Rakauskas ir Linkus',5],
+  ['Kada vyko Baltijos kelias?','1989 m. rugpjūčio 23 d.','1990 m. kovo 11 d.','1991 m. sausio 13 d.','1988 m. birželio 3 d.',5],
+  ['Kurias tris sostines sujungė Baltijos kelias?','Vilnių, Rygą ir Taliną','Vilnių, Varšuvą ir Rygą','Vilnių, Minską ir Rygą','Kauną, Rygą ir Helsinkį'],
+  ['Kada atkurta Lietuvos nepriklausomybė?','1990 m. kovo 11 d.','1918 m. vasario 16 d.','1989 m. rugpjūčio 23 d.','2004 m. gegužės 1 d.'],
+  ['Kuriais metais Lietuva įstojo į Europos Sąjungą?','2004 m.','1990 m.','1995 m.','2015 m.'],
+  ['Kuriais metais Lietuvoje įvestas euras?','2015 m.','2004 m.','2011 m.','1993 m.']
+ ]),
+ hworld:bank('hworld',[
+  ['Prie kurios upės susikūrė Senovės Egiptas?','Nilo','Tigro','Gango','Dunojaus'],
+  ['Kaip vadinami Senovės Egipto valdovai?','faraonai','imperatoriai','konsulai','chanai'],
+  ['Kaip vadinamas Senovės Egipto raštas?','hieroglifai','runos','kirilica','lotynų abėcėlė'],
+  ['Kurioje šalyje vyko pirmosios olimpinės žaidynės?','Senovės Graikijoje','Senovės Romoje','Senovės Egipte','Persijoje'],
+  ['Kas, pasak legendos, įkūrė Romą?','Romulas','Cezaris','Augustas','Spartakas'],
+  ['Kuriame mieste stovi Koliziejus?','Romoje','Atėnuose','Paryžiuje','Stambule'],
+  ['Kuriais metais žlugo Vakarų Romos imperija?','476 m.','1492 m.','1009 m.','800 m.',6],
+  ['Kas XV a. Europoje išrado spausdinimo presą?','Johanas Gutenbergas','Leonardas da Vinčis','Galilėjas Galilėjus','Izaokas Niutonas',6],
+  ['Kas 1492 m. nuplaukė į Ameriką?','Kristupas Kolumbas','Vaskas da Gama','Ferdinandas Magelanas','Džeimsas Kukas'],
+  ['Kuriais metais prasidėjo Prancūzijos revoliucija?','1789 m.','1492 m.','1914 m.','1848 m.',7],
+  ['Kuriais metais prasidėjo Pirmasis pasaulinis karas?','1914 m.','1939 m.','1918 m.','1905 m.',6],
+  ['Kuriais metais prasidėjo Antrasis pasaulinis karas?','1939 m.','1914 m.','1945 m.','1941 m.',6],
+  ['Kuriais metais baigėsi Antrasis pasaulinis karas?','1945 m.','1939 m.','1918 m.','1950 m.',6],
+  ['Kas pirmasis pakilo į kosmosą?','Jurijus Gagarinas','Neilas Armstrongas','Bazas Oldrinas','Džonas Glenas'],
+  ['Kas pirmasis išlipo Mėnulyje?','Neilas Armstrongas','Jurijus Gagarinas','Maiklas Kolinsas','Džonas Glenas'],
+  ['Kuriais metais griuvo Berlyno siena?','1989 m.','1945 m.','1961 m.','1991 m.',7]
+ ])
+});
+
+/* --- Gamta ir geografija --- */
+Object.assign(GEN,{
+ nlife:bank('nlife',[
+  ['Kiek kojų turi voras?','8','6','4','10'],
+  ['Kiek kojų turi vabzdžiai?','6','8','4','2',2],
+  ['Kuris gyvūnas yra žinduolis?','delfinas','ryklys','lydeka','varlė',3,'Delfinas kvėpuoja plaučiais ir jauniklius maitina pienu, todėl jis yra žinduolis, o ne žuvis.'],
+  ['Kuris paukštis neskraido?','pingvinas','gandras','kregždė','varna'],
+  ['Kokias dujas augalai sugeria iš oro?','anglies dioksidą','deguonį','azotą','helį',4],
+  ['Kokias dujas augalai išskiria fotosintezės metu?','deguonį','anglies dioksidą','azotą','vandenilį',4],
+  ['Kurioje temperatūroje užšąla vanduo?','0 °C','10 °C','100 °C','−10 °C',2],
+  ['Kurioje temperatūroje užverda vanduo?','100 °C','50 °C','0 °C','200 °C',3],
+  ['Kuris medis yra spygliuotis?','eglė','beržas','ąžuolas','klevas'],
+  ['Kuris organas varinėja kraują po kūną?','širdis','plaučiai','skrandis','kepenys',2],
+  ['Kuriuo organu kvėpuojame?','plaučiais','širdimi','skrandžiu','inkstais',2],
+  ['Kuris gyvūnas yra didžiausias pasaulyje?','mėlynasis banginis','dramblys','žirafa','baltasis lokys',2],
+  ['Kiek metų laikų yra Lietuvoje?','4','2','3','6'],
+  ['Ką rudenį daro kregždės?','išskrenda į šiltuosius kraštus','užmiega žiemos miegu','pakeičia plunksnų spalvą į baltą','išsikasa urvus'],
+  ['Kuris gyvūnas žiemą miega žiemos miegu?','ežys','kiškis','lapė','vilkas'],
+  ['Iš ko bitės gamina medų?','iš žiedų nektaro','iš lapų','iš medžių žievės','iš vandens'],
+  ['Kaip vadinamas varlės jauniklis?','buožgalvis','vikšras','mailius','jauniklis',2],
+  ['Kuo vėliau virsta vikšras?','drugeliu','bite','voru','žiogu'],
+  ['Kuri augalo dalis siurbia vandenį iš dirvos?','šaknys','lapai','žiedai','vaisiai',2]
+ ]),
+ ngeo:bank('ngeo',[
+  ['Kokia yra Lietuvos sostinė?','Vilnius','Kaunas','Klaipėda','Šiauliai'],
+  ['Kuri upė yra ilgiausia Lietuvoje?','Nemunas','Neris','Šventoji','Venta'],
+  ['Kuris ežeras yra didžiausias Lietuvoje?','Drūkšiai','Tauragnas','Galvė','Plateliai',3],
+  ['Kuris ežeras yra giliausias Lietuvoje?','Tauragnas','Drūkšiai','Dusia','Asveja',4],
+  ['Kokia yra aukščiausia Lietuvos vieta?','Aukštojo kalva','Juozapinės kalva','Šatrijos kalnas','Medvėgalis',4],
+  ['Prie kurios jūros yra Lietuva?','Baltijos','Šiaurės','Juodosios','Viduržemio'],
+  ['Su kuria valstybe Lietuva neturi sausumos sienos?','Estija','Latvija','Lenkija','Baltarusija',3],
+  ['Kuris miestas yra Lietuvos uostamiestis?','Klaipėda','Kaunas','Panevėžys','Alytus'],
+  ['Kuris miestas yra antras pagal dydį Lietuvoje?','Kaunas','Klaipėda','Šiauliai','Panevėžys'],
+  ['Kur įteka Nemunas?','į Kuršių marias','į Rygos įlanką','į Drūkšių ežerą','į Nerį',4],
+  ['Kurios dvi upės susilieja Kaune?','Nemunas ir Neris','Nemunas ir Venta','Neris ir Šventoji','Nevėžis ir Dubysa',3],
+  ['Kaip vadinasi siauras smėlio pusiasalis tarp Baltijos jūros ir Kuršių marių?','Kuršių nerija','Ventės ragas','Nemuno delta','Rusnės sala',3],
+  ['Kiek etnografinių regionų yra Lietuvoje?','5','3','4','7',4,'Aukštaitija, Žemaitija, Dzūkija, Suvalkija ir Mažoji Lietuva – iš viso 5.'],
+  ['Kuri upė teka per Vilnių?','Neris','Nemunas','Nevėžis','Minija'],
+  ['Kuri valstybė yra Lietuvos kaimynė šiaurėje?','Latvija','Lenkija','Baltarusija','Vokietija']
+ ]),
+ nspace:bank('nspace',[
+  ['Kuri planeta yra arčiausiai Saulės?','Merkurijus','Venera','Žemė','Marsas'],
+  ['Kuri planeta yra didžiausia Saulės sistemoje?','Jupiteris','Saturnas','Žemė','Neptūnas'],
+  ['Kiek planetų yra Saulės sistemoje?','8','7','9','10'],
+  ['Kaip vadinamas Žemės gamtinis palydovas?','Mėnulis','Marsas','Saulė','Venera'],
+  ['Per kiek laiko Žemė apskrieja aplink Saulę?','per metus','per parą','per mėnesį','per savaitę'],
+  ['Per kiek laiko Žemė apsisuka aplink savo ašį?','per parą','per metus','per mėnesį','per valandą'],
+  ['Kuri planeta vadinama Raudonąja planeta?','Marsas','Venera','Jupiteris','Merkurijus'],
+  ['Kas yra Saulė?','žvaigždė','planeta','palydovas','kometa'],
+  ['Kuri planeta turi ryškiausius žiedus?','Saturnas','Marsas','Venera','Merkurijus'],
+  ['Kokios formos yra Žemė?','rutulio','disko','kubo','piramidės'],
+  ['Kuris žemynas yra didžiausias?','Azija','Afrika','Europa','Australija',4],
+  ['Kuris vandenynas yra didžiausias?','Ramusis','Atlanto','Indijos','Arkties',4],
+  ['Kuris žemynas yra šalčiausias?','Antarktida','Europa','Azija','Šiaurės Amerika',4],
+  ['Kuris kalnas yra aukščiausias pasaulyje?','Everestas','Monblanas','Kilimandžaras','Elbrusas',4],
+  ['Kuriame žemyne yra Sacharos dykuma?','Afrikoje','Azijoje','Australijoje','Pietų Amerikoje',4]
+ ])
+});
+TOPICS.push(
+ {s:'lt',id:'ltsyl',n:'Raidės ir skiemenys',ic:'Aa',min:1,col:'',rule:'Lietuvių abėcėlėje yra 32 raidės. Balsės: a, ą, e, ę, ė, i, į, y, o, u, ų, ū. Visos kitos raidės – priebalsės. Žodyje tiek skiemenų, kiek jame balsių ar dvibalsių (au, ai, ei, ie, uo, ui): sau-lė, mo-kyk-la.'},
+ {s:'lt',id:'ltant',n:'Priešingos reikšmės žodžiai',ic:'↔',min:1,col:'pink',rule:'Antonimai – tai priešingos reikšmės žodžiai: didelis – mažas, diena – naktis, greitas – lėtas.'},
+ {s:'lt',id:'ltspell',n:'Rašyba',ic:'ą',min:2,col:'sun',rule:'Nosinės raidės ą, ę, į, ų rašomos žodžių šaknyse, kurias reikia įsiminti (ąžuolas, žąsis, mįslė, grįžti), ir kai giminiškuose žodžiuose kaitaliojasi su an, en, in, un: kąsti – kanda, spręsti – sprendžia, lįsti – lenda.'},
+ {s:'lt',id:'ltsyn',n:'Artimos reikšmės žodžiai',ic:'≈',min:3,col:'violet',rule:'Sinonimai – tai skirtingai skambantys, bet tą patį ar beveik tą patį reiškiantys žodžiai: drąsus – narsus, kalbėti – šnekėti. Jie padeda nesikartoti rašant.'},
+ {s:'lt',id:'ltpos',n:'Kalbos dalys',ic:'kas?',min:3,col:'',rule:'Daiktavardis: kas? (namas). Veiksmažodis: ką veikia? (bėga). Būdvardis: koks? kokia? (gražus). Skaitvardis: kiek? kelintas? (penki). Prieveiksmis: kaip? kada? kur? (greitai). Įvardis: aš, tu, jis. Prielinksnis: ant, po, prie. Jungtukas: ir, bet, nes.'},
+ {s:'lt',id:'ltcase',n:'Linksniai',ic:'ko?',min:4,col:'pink',rule:'Vardininkas – kas? Kilmininkas – ko? Naudininkas – kam? Galininkas – ką? Įnagininkas – kuo? Vietininkas – kur? kame? Šauksmininkas – kreipiantis. Linksnį atpažinsi iškėlęs žodžiui klausimą.'},
+ {s:'en',id:'envoc',n:'Žodžiai',ic:'cat',min:1,col:'',rule:'Gyvūnai, spalvos, mokykla, šeima, maistas ir kūno dalys. Žodžius lengviausia įsiminti kartojant po kelis kasdien ir sakant juos garsiai.'},
+ {s:'en',id:'ennum',n:'Skaičiai',ic:'123',min:1,col:'sun',rule:'one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve. Nuo 13 iki 19 skaičiai baigiasi -teen: thirteen, fourteen, fifteen… 20 – twenty.'},
+ {s:'en',id:'envoc2',n:'Veiksmai, ypatybės, dienos',ic:'run',min:3,col:'pink',rule:'Veiksmažodžiai (run, eat, sleep), būdvardžiai (big, small, happy) ir savaitės dienos. Angliškai savaitės dienos visada rašomos didžiąja raide: Monday, Tuesday.'},
+ {s:'en',id:'enbe',n:'Veiksmažodis „to be“',ic:'am',min:3,col:'violet',rule:'I am. He / she / it is. We / you / they are. Neiginys: I am not, he is not (isn\'t), they are not (aren\'t). Klausimas: Are you…? Is she…?'},
+ {s:'en',id:'enplur',n:'Daugiskaita',ic:'-s',min:4,col:'',rule:'Dažniausiai pridedame -s: cat – cats. Po s, x, ch, sh pridedame -es: box – boxes. Priebalsė + y virsta -ies: baby – babies. Kai kurie žodžiai netaisyklingi: child – children, man – men, tooth – teeth, mouse – mice.'},
+ {s:'en',id:'enps',n:'Present Simple',ic:'-s',min:5,col:'sun',rule:'Present Simple vartojame nuolatiniams ir pasikartojantiems veiksmams. Su he, she, it pridedame -s arba -es: she plays, he goes. Neiginys: don\'t / doesn\'t + veiksmažodis. Klausimas: Do you…? Does she…?'},
+ {s:'en',id:'enirr',n:'Netaisyklingieji veiksmažodžiai',ic:'went',min:5,col:'pink',rule:'Daugumos veiksmažodžių būtasis laikas daromas su -ed (play – played), bet netaisyklingųjų formas reikia išmokti: go – went, see – saw, eat – ate, have – had, make – made, take – took.'},
+ {s:'hist',id:'hsym',n:'Lietuvos simboliai ir šventės',ic:'🇱🇹',min:1,col:'sun',rule:'Vėliava – geltona, žalia, raudona. Herbas – Vytis. Himnas – Vinco Kudirkos „Tautiška giesmė“. Vasario 16-oji – Valstybės atkūrimo diena, kovo 11-oji – Nepriklausomybės atkūrimo diena, liepos 6-oji – Valstybės (Mindaugo karūnavimo) diena.'},
+ {s:'hist',id:'hlt',n:'Lietuvos istorija',ic:'1410',min:4,col:'',rule:'1009 m. – pirmą kartą paminėtas Lietuvos vardas. 1253 m. – karūnuotas Mindaugas. 1323 m. – paminėtas Vilnius. 1387 m. – krikštas. 1410 m. – Žalgirio mūšis. 1569 m. – Liublino unija. 1795 m. – trečiasis padalijimas. 1918 m. vasario 16 d. – valstybės atkūrimas. 1990 m. kovo 11 d. – nepriklausomybės atkūrimas. 2004 m. – narystė Europos Sąjungoje.'},
+ {s:'hist',id:'hworld',n:'Pasaulio istorija',ic:'🏛',min:5,col:'violet',rule:'Senovės Egiptas susikūrė prie Nilo, jį valdė faraonai. Senovės Graikijoje gimė olimpinės žaidynės. Vakarų Romos imperija žlugo 476 m. 1492 m. Kolumbas nuplaukė į Ameriką. Pirmasis pasaulinis karas: 1914–1918 m. Antrasis pasaulinis karas: 1939–1945 m.'},
+ {s:'nat',id:'nlife',n:'Gyvoji gamta',ic:'🌱',min:1,col:'',rule:'Vabzdžiai turi 6 kojas, vorai – 8. Žinduoliai jauniklius maitina pienu. Augalai iš oro sugeria anglies dioksidą ir išskiria deguonį. Vanduo užšąla 0 °C, užverda 100 °C temperatūroje.'},
+ {s:'nat',id:'ngeo',n:'Lietuvos geografija',ic:'LT',min:2,col:'pink',rule:'Sostinė – Vilnius. Ilgiausia upė – Nemunas, jis įteka į Kuršių marias. Didžiausias ežeras – Drūkšiai, giliausias – Tauragnas. Aukščiausia vieta – Aukštojo kalva. Kaimynės: Latvija, Baltarusija, Lenkija ir Rusija (Karaliaučiaus sritis).'},
+ {s:'nat',id:'nspace',n:'Žemė ir kosmosas',ic:'🪐',min:3,col:'violet',rule:'Saulės sistemoje yra 8 planetos: Merkurijus, Venera, Žemė, Marsas, Jupiteris, Saturnas, Uranas, Neptūnas. Žemė aplink savo ašį apsisuka per parą, o aplink Saulę apskrieja per metus. Didžiausias žemynas – Azija, didžiausias vandenynas – Ramusis.'}
+);
+const gen=(tid,g)=>{const q=GEN[tid](g);if(q&&!q.tid)q.tid=tid;return q};
+const genMixed=g=>gen(pick(topicsFor(g)).id,g);
+
+/* ---------- worlds: one new object at every points threshold ---------- */
+const AT=[3,6,10,15,20,26,32,40,48,56,66,76,88,100,115,130,145,165,185,205,230,255,280,310,340,370,400,440,480,520];
+const SLOTS=['f4','f5','f3','m4','f6','f2','m5','m3','f7','b4','f1','m6','b5','f8','m2','b3','m7','f0','b6','m1','f9','b2','m8','b7','m0','b1','m9','b8','b0','b9'];
+const WORLDS={
+ city:{n:'Miestas',ic:'🏙️',lv:['Kaimelis','Miestelis','Miestas','Didmiestis'],t:'house tree house shop house tree school house shop block house block block tree shop tower wheel house tower block house block house block tree tower shop tower block tower'},
+ farm:{n:'Ūkis',ic:'🚜',lv:['Kiemas','Sodyba','Ūkis','Didelis ūkis'],t:'house apple crop barn cow hay apple crop sheep silo crop tractor mill apple cow apple barn hay silo sheep cow mill crop apple apple silo hay apple apple mill'},
+ sea:{n:'Vandenynas',ic:'🐠',gh:'#FFFFFF',lv:['Sekluma','Rifas','Koralų sodas','Vandenyno karalystė'],t:'shell coral star fish crab weed coral weed chest weed coral fish jelly star turtle coral weed srock fish coral shell jelly crab weed fish sub coral fish weed jelly'},
+ space:{n:'Kosmosas',ic:'🚀',gh:'#FFFFFF',lv:['Nusileidimo vieta','Stovykla','Bazė','Kosmoso miestas'],t:'flag mrock astro dome rover panel dish panel dome rocket mrock module mast astro dome module rover panel ufo dish mrock rocket panel dome astro mast module ufo dish rocket'}
+};
+const NAMES={house:'namas',tree:'medis',shop:'parduotuvė',school:'mokykla',block:'daugiabutis',tower:'dangoraižis',wheel:'apžvalgos ratas',
+ apple:'obelis',crop:'daržas',barn:'tvartas',cow:'karvė',hay:'šieno ritinys',sheep:'avis',silo:'grūdų bokštas',tractor:'traktorius',mill:'vėjo malūnas',
+ shell:'kriauklė',coral:'koralas',star:'jūrų žvaigždė',fish:'žuvis',crab:'krabas',weed:'jūros žolė',chest:'lobių skrynia',jelly:'medūza',turtle:'vėžlys',srock:'uola',sub:'povandeninis laivas',
+ flag:'vėliava',mrock:'meteoritas',astro:'astronautas',dome:'kupolas',rover:'mėnuleigis',panel:'saulės baterija',dish:'antena',rocket:'raketa',module:'gyvenamasis modulis',mast:'ryšio bokštas',ufo:'skraidanti lėkštė'};
+const WALL=['#FF6BA6','#7357F6','#FFC233','#10BFA3','#FF8A4C','#4AA8FF'];
+const BASE={b:182,m:228,f:274};
+const curWorld=()=>WORLDS[S.world]?S.world:'city';
+const planOf=w=>WORLDS[w].t.split(' ').map((type,i)=>({at:AT[i],row:SLOTS[i][0],col:+SLOTS[i][1],type,i}));
+const builtCount=c=>AT.filter(a=>c>=a).length;
+const levelName=(w,c)=>{const n=builtCount(c);return WORLDS[w].lv[n<5?0:n<12?1:n<22?2:3]};
+
+/* ---------- pasaulis „Lietuva“: piešinys su 30 vietų, po vieną už kiekvieną AT slenkstį ---------- */
+/* [id, pavadinimas, ženkliukas, vieta, ilguma, platuma, istorija] – tvarka = atradimo tvarka */
+const LT_PLACES=[
+ ['gedim','Gedimino pilis','🏰','Vilnius',25.29,54.69,'Ant kalno Vilniaus centre stovi Aukštutinės pilies bokštas. Legenda pasakoja, kad kunigaikštis Gediminas susapnavo staugiantį geležinį vilką, o žynys Lizdeika paaiškino: čia turi išaugti didelis ir garsus miestas. Taip, pasak legendos, buvo įkurtas Vilnius.'],
+ ['trakai','Trakų salos pilis','🏯','Trakai',24.93,54.65,'Raudonų plytų pilis stovi saloje Galvės ežere. Ją XIV–XV amžiuje statė kunigaikščiai Kęstutis ir Vytautas Didysis. Trakuose nuo Vytauto laikų gyvena karaimai – iš jų virtuvės kilę kibinai.'],
+ ['kryziu','Kryžių kalnas','✝️','prie Šiaulių',23.42,56.02,'Šiame piliakalnyje stovi daugiau nei 100 000 kryžių – didelių ir visai mažyčių. Sovietų valdžia kryžius kelis kartus nugriovė, bet žmonės slapta statė naujus. 1993 metais čia meldėsi popiežius Jonas Paulius II.'],
+ ['parnid','Parnidžio kopa','🏜️','Nida, Kuršių nerija',21.00,55.30,'Kuršių nerija – siauras smėlio pusiasalis tarp Baltijos jūros ir Kuršių marių, įrašytas į UNESCO pasaulio paveldą. Prie Nidos stūkso apie 52 metrų aukščio Parnidžio kopa su didžiuliu saulės laikrodžiu viršūnėje. Vėjas po truputį stumia smėlį, todėl kopos vadinamos keliaujančiomis.'],
+ ['kernav','Kernavės piliakalniai','⛰️','Kernavė',24.85,54.89,'Kernavė buvo viena pirmųjų Lietuvos sostinių. Čia stūkso penki piliakalniai, ant kurių kadaise stovėjo medinės pilys. Vietovė įrašyta į UNESCO pasaulio paveldą, o vasarą čia vyksta gyvosios archeologijos dienos.'],
+ ['kaunas','Kauno pilis','🧱','Kaunas',23.89,54.90,'Kauno pilis stovi ten, kur susilieja dvi didžiausios Lietuvos upės – Nemunas ir Neris. Tai viena seniausių mūrinių pilių Lietuvoje: dar XIV amžiuje ji gynė kraštą nuo kryžiuočių.'],
+ ['merid','Burlaivis „Meridianas“','⛵','Klaipėda',21.13,55.71,'Baltas burlaivis „Meridianas“ pastatytas 1948 metais Suomijoje ir ilgai buvo jūreivių mokomasis laivas. Dabar jis stovi Danės upėje Klaipėdoje ir yra uostamiesčio simbolis.'],
+ ['palan','Palangos tiltas','🌅','Palanga',21.06,55.92,'Palangos tiltas nueina į jūrą beveik pusę kilometro. Vakarais čia susirenka daugybė žmonių pažiūrėti, kaip saulė leidžiasi į Baltijos jūrą. Palangoje yra ir Gintaro muziejus, kuriame saugomi gintarai su įstrigusiais senovės vabzdžiais.'],
+ ['puntuk','Puntuko akmuo','🪨','Anykščių šilas',25.06,55.48,'Puntukas – vienas didžiausių akmenų Lietuvoje. Legenda sako, kad velnias nešė jį sugriauti Anykščių bažnyčios, bet pragydus gaidžiams numetė. 1943 metais skulptorius Bronius Pundzius akmenyje iškalė lakūnų Dariaus ir Girėno atvaizdus.'],
+ ['centr','Europos centras','🧭','Purnuškės',25.32,54.90,'1989 metais Prancūzijos mokslininkai apskaičiavo, kad Europos žemyno geografinis centras yra Lietuvoje, netoli Purnuškių kaimo, apie 26 kilometrus nuo Vilniaus. Čia pastatyta balta kolona su žvaigždžių vainiku.'],
+ ['drusk','Druskininkai','💧','Druskininkai',23.97,54.02,'Druskininkai – vienas seniausių Lietuvos kurortų prie Nemuno. Žmonės čia atvyksta gerti mineralinio vandens ir ilsėtis pušynuose. Druskininkuose užaugo dailininkas ir kompozitorius Mikalojus Konstantinas Čiurlionis.'],
+ ['vente','Ventės rago švyturys','🐦','Ventės ragas',21.19,55.34,'Ventės rage, prie Kuršių marių, stovi švyturys ir veikia viena seniausių Europoje paukščių žiedavimo stočių, įkurta 1929 metais. Pavasarį ir rudenį virš jos praskrenda didžiuliai migruojančių paukščių būriai.'],
+ ['ragan','Raganų kalnas','🧙','Juodkrantė',21.12,55.55,'Juodkrantėje, kopų miške, stovi dešimtys medinių skulptūrų: raganos, velniai, laumės ir pasakų herojai. Pirmąsias jų liaudies meistrai išdrožė 1979 metais, o takeliu vaikščioti tarp jų – tikras nuotykis.'],
+ ['birzai','Biržų pilis','🛡️','Biržai',24.75,56.20,'Biržų pilis – Radvilų giminės tvirtovė, apjuosta žemės pylimais. Šalia tyvuliuoja Širvėnos ežeras – vienas seniausių dirbtinių ežerų Lietuvoje. Biržų krašte žemė kartais įgriūva ir susidaro smegduobės.'],
+ ['rumsis','Rumšiškių muziejus','🏡','Rumšiškės',24.20,54.86,'Rumšiškėse veikia didelis muziejus po atviru dangumi. Čia perkeltos tikros senos sodybos, malūnai ir bažnyčia iš visų Lietuvos regionų, todėl gali pamatyti, kaip žmonės gyveno prieš šimtą ir daugiau metų.'],
+ ['aukst','Aukštojo kalva','🏔️','prie Medininkų',25.63,54.53,'Aukštojo kalva – aukščiausia Lietuvos vieta: 293,84 metro virš jūros lygio. Ilgai aukščiausia buvo laikoma netoliese esanti Juozapinės kalva, bet tikslūs matavimai parodė, kad Aukštojo kalva šiek tiek aukštesnė.'],
+ ['molet','Molėtų observatorija','🔭','prie Molėtų',25.56,55.32,'Ant kalvos netoli Molėtų stovi astronomijos observatorija su didžiausiu Lietuvoje teleskopu. Šalia veikia Etnokosmologijos muziejus, kuriame galima pažiūrėti į žvaigždes ir sužinoti, kaip dangų įsivaizdavo senovės žmonės.'],
+ ['ladak','Ladakalnis','🏞️','Aukštaitijos nacionalinis parkas',25.99,55.37,'Ladakalnis yra Aukštaitijos nacionaliniame parke. Užlipęs į jo viršūnę gali vienu metu pamatyti net šešis ežerus. Pasakojama, kad senovėje čia buvo garbinama deivė Lada.'],
+ ['stelm','Stelmužės ąžuolas','🌳','Stelmužė',26.22,55.85,'Stelmužės ąžuolas – seniausias Lietuvos medis. Manoma, kad jam daugiau nei tūkstantis metų, o jo storą kamieną apkabinti reikia net devynių suaugusių žmonių, susikibusių rankomis. Šis medis matė beveik visą Lietuvos istoriją!'],
+ ['rokis','Rokiškio dvaras','🪵','Rokiškis',25.58,55.96,'Rokiškio dvaras – gražūs grafų Tyzenhauzų ir Pšezdzieckių rūmai, kuriuose dabar veikia krašto muziejus. Jame saugomi savamokslio medžio drožėjo Liongino Šepkos kūriniai – šimtai išraiškingų medinių skulptūrų.'],
+ ['plat','Platelių ežeras','🛶','Žemaitijos nacionalinis parkas',21.82,56.05,'Platelių ežeras – didžiausias Žemaitijos ežeras, jame yra net septynios salos. Jis tyvuliuoja Žemaitijos nacionaliniame parke, o vasarą juo plaukioja baidarės ir burlaiviai.'],
+ ['panem','Panemunės pilis','👑','Jurbarko kraštas',22.96,55.07,'Panemunės pilis stovi ant aukšto Nemuno kranto. Ji pastatyta XVII amžiuje ir laikoma viena gražiausių Lietuvos renesanso pilių. Iš jos atsiveria platus vaizdas į Nemuno slėnį.'],
+ ['pakr','Pakruojo dvaras','🏛️','Pakruojis',23.86,55.97,'Pakruojo dvaras – didžiausias Lietuvoje išlikęs dvaro ansamblis su daugybe pastatų, parku ir arkiniu tiltu per Kruojos upę. Čia vyksta įvairios šventės, o žiemą dvaras nušvinta šviesų girliandomis.'],
+ ['zerv','Zervynų kaimas','🍄','Dzūkijos nacionalinis parkas',24.50,54.12,'Zervynos – senas dzūkų kaimas prie skaidrios Ūlos upės. Senos medinės trobos čia išsidėsčiusios palei vingiuotą kaimo gatvę, o aplinkiniai pušynai garsėja grybais ir uogomis. Dzūkija vadinama grybautojų kraštu.'],
+ ['visty','Vištyčio ežeras','🌬️','Vištytis',22.76,54.44,'Vištyčio ežeras tyvuliuoja Lietuvos pietvakariuose, prie pat valstybės sienos. Netoliese susikerta Lietuvos, Lenkijos ir Rusijos sienos, o Vištyčio miestelyje stovi senas vėjo malūnas.'],
+ ['krek','Krekenavos stumbrai','🦬','Krekenavos regioninis parkas',24.22,55.56,'Krekenavos regioniniame parke, Pašilių miške, dideliame aptvare gyvena stumbrai – didžiausi Europos sausumos žinduoliai. Kadaise stumbrai laisvai klajojo po Lietuvos girias, o dabar juos vėl galima pamatyti iš arti.'],
+ ['kedain','Kėdainių minaretas','🕌','Kėdainiai',23.97,55.29,'Kėdainiuose stovi vienintelis atskirai stovintis minaretas Lietuvoje. Jį XIX amžiaus pabaigoje parke pastatė grafas Eduardas Totlebenas, grįžęs iš karo su Turkija, kaip prisiminimą apie Rytų kraštus.'],
+ ['orvid','Orvidų sodyba','🗿','prie Salantų',21.60,56.07,'Orvidų sodyba – tikras akmenų ir medžio stebuklų kiemas. Ją kūrė Vilius Orvidas, kuris iš didžiulių akmenų, senų medžių ir rastų daiktų sukūrė paslaptingą sodą. Kiekvienas lankytojas čia randa ką nors netikėto.'],
+ ['ogins','Oginskių dvaras','🎼','Plungė',21.85,55.91,'Plungėje stovi kunigaikščių Oginskių rūmai su dideliu parku. Čia veikė Oginskio orkestras ir muzikos mokykla, kurioje jaunystėje mokėsi Mikalojus Konstantinas Čiurlionis. Dabar rūmuose įsikūręs Žemaičių dailės muziejus.'],
+ ['kudir','Kudirkos Naumiestis','📜','Kudirkos Naumiestis',22.86,54.77,'Šiame miestelyje gyveno ir dirbo gydytojas Vincas Kudirka – Lietuvos himno „Tautiška giesmė“ autorius. Čia jis ir palaidotas, o miestelis pavadintas jo garbei.']
+].map(([id,n,ic,where,lon,lat,story])=>({id,n,ic,where,lon,lat,story,mx:lon,my:lat}));
+/* trumpi faktai iššokančiam burbului (sutrumpinti iš patikrintų istorijų – naujų faktų nepridėti) */
+const LT_SHORT={gedim:'Legenda sako: Gediminas susapnavo geležinį vilką – taip atsirado Vilnius.',trakai:'Raudonų plytų pilis saloje, Galvės ežere.',kryziu:'Čia stovi daugiau nei 100 000 kryžių!',parnid:'Apie 52 metrų kopa su didžiuliu saulės laikrodžiu.',kernav:'Viena pirmųjų Lietuvos sostinių – net penki piliakalniai.',kaunas:'Stovi ten, kur susitinka Nemunas ir Neris.',merid:'Baltas burlaivis Klaipėdoje, pastatytas 1948 metais.',palan:'Beveik pusės kilometro tiltas tiesiai į jūrą.',puntuk:'Didžiulis akmuo, kurį, pasak legendos, numetė velnias.',centr:'Čia yra Europos žemyno geografinis centras!',drusk:'Kurortas prie Nemuno su mineraliniu vandeniu.',vente:'Čia žieduojami paukščiai – jau nuo 1929 metų.',ragan:'Kopų miške slepiasi medinės raganos, velniai ir laumės.',birzai:'Radvilų tvirtovė, o aplink kartais įgriūva žemė – smegduobės.',rumsis:'Tikros senos sodybos ir malūnai iš visos Lietuvos.',aukst:'Aukščiausia Lietuvos vieta – 293,84 metro!',molet:'Čia yra didžiausias Lietuvos teleskopas.',ladak:'Iš viršūnės matyti net šeši ežerai.',stelm:'Seniausias Lietuvos medis – daugiau nei 1000 metų!',rokis:'Dvare saugomi šimtai Liongino Šepkos medinių skulptūrų.',plat:'Didžiausias Žemaitijos ežeras su septyniomis salomis.',panem:'Graži renesanso pilis ant aukšto Nemuno kranto.',pakr:'Didžiausias Lietuvoje išlikęs dvaro ansamblis.',zerv:'Dzūkų kaimas prie Ūlos upės – grybų ir uogų kraštas.',visty:'Netoliese susitinka Lietuvos, Lenkijos ir Rusijos sienos.',krek:'Čia gyvena stumbrai – didžiausi Europos sausumos žinduoliai.',kedain:'Vienintelis atskirai stovintis minaretas Lietuvoje.',orvid:'Paslaptingas akmenų ir senų medžių sodas.',ogins:'Čia jaunystėje muzikos mokėsi M. K. Čiurlionis.',kudir:'Čia gyveno Lietuvos himno autorius Vincas Kudirka.'};
+/* pieštos vietų ikonos (viewBox 0 0 32 32, spalvos tik :root kintamaisiais); emoji p.ic lieka atsarginis variantas */
+const LT_ICON={
+gedim:'<path d="M2 29.5c3-6 7-9 14-9s11 3 14 9z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M11.5 23V13h9v10z" fill="var(--brick)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M10.8 13V9.5h2.1V11h2V9.5h2.2V11h2V9.5h2.1V13z" fill="var(--brick)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M13.2 18.8v4M18.8 18.8v4" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.8 23v-3a1.2 1.2 0 0 1 2.4 0v3z" fill="var(--ink)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1"/><path d="M13.3 15.2h1.6v2.2h-1.6zM17.1 15.2h1.6v2.2h-1.6z" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1"/><path d="M16 9.5V2.3" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.3 2.5h7V4h-7z" fill="var(--orb)"/><path d="M16.3 4h7v1.5h-7z" fill="var(--tree)"/><path d="M16.3 5.5h7V7h-7z" fill="var(--bad)"/><path d="M16.3 2.5h7V7h-7z" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linejoin="round"/>',
+trakai:'<path d="M2 25.5h28v2.3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="var(--river)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M3.5 26.5h25l-2-2.5H5.5z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M5 24V17h22v7z" fill="var(--brick)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M5 24V13h4.2v11zM22.8 24V13H27v11zM13 24V8h6v16z" fill="var(--brick)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M4.3 13.2L7.1 8.3l2.8 4.9zM22.1 13.2l2.8-4.9 2.8 4.9zM12.2 8.2L16 2.6l3.8 5.6z" fill="var(--bad)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M14.6 24v-3a1.4 1.4 0 0 1 2.8 0v3z" fill="var(--ink)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1"/><path d="M15.2 11h1.6v2.4h-1.6zM6.3 16h1.6v2h-1.6zM24.1 16h1.6v2h-1.6z" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1"/>',
+kryziu:'<path d="M2 29.5c3.5-7 8-11 14-11s10.5 4 14 11z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M10.8 11.5V18.5M9 13.8h3.6M21.2 11.5V18.5M19.4 13.8h3.6M7.5 15V21.5M5.9 17h3.2M24.5 15V21.5M22.9 17h3.2M4.5 19V24M3.2 20.6h2.6M27.5 19V24M26.2 20.6h2.6M13.2 16.5V22M11.9 18.2h2.6M18.8 16.5V22M17.5 18.2h2.6" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4v15M12.5 8h7" fill="none" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4v15M12.5 8h7" fill="none" stroke="var(--wood)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+parnid:'<path d="M2 28C7 22 10 14.5 16 14.5c6 0 9.5 6.5 14 10.5v4H2z" fill="var(--sand)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M16 14.5c6 0 9.5 6.5 14 10.5v4h-9c1-6-1.5-11-5-14.5z" fill="var(--sand-d)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M11.5 14.5v-2h9v2z" fill="var(--stone)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M14.5 12.5L15.4 3h1.2l.9 9.5z" fill="var(--stone)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M2 26.8c2.3-1.2 4.7 1.2 7 0s4.7 1.2 7 0 4.7 1.2 7 0 4.7 1.2 7 0v1.4a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 28.2z" fill="var(--sea)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/>',
+kernav:'<path d="M2 27.5C4 21 5.5 15.5 9 15.5s5 5.5 7 12zM16 27.5c2-6.5 3.5-12 7-12s5 5.5 7 12z" fill="var(--tree)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M7 28.5c2.5-7 4.5-15.5 9-15.5s6.5 8.5 9 15.5z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M2 27.5h28v2.3H2z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M12.8 13V9.6M15 13V9.4M17.2 13V9.4M19.4 13V9.6M12.2 10.8h7.8" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 26.5l1.5-1.5M25 24.5l1.5-1.2" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>',
+kaunas:'<path d="M3 26V17h1.8v-2h2.1v2h1.6v-2h2.1v2h2v9z" fill="var(--brick)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M12 12.5h10v13.2a5 1.6 0 0 1-10 0z" fill="var(--brick)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M3.6 20.5h8M3.6 23.5h8M12.6 16.2h8.8M12.6 19.6h8.8M12.6 23h8.8" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 12.8L17 3l6 9.8z" fill="var(--bad)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M16.2 14.5h1.6v2.4h-1.6z" fill="var(--ink)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="0.8"/><path d="M2 27.3c2.3-1.2 4.7 1.2 7 0s4.7 1.2 7 0 4.7 1.2 7 0 4.7 1.2 7 0v1.4a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 28.2z" fill="var(--river)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/>',
+merid:'<path d="M8 22V6.8M15.5 22V3.6M23 22V5.3M27.5 21.5L30.5 17.5" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 8.5h4L10.6 12.5H5.4zM5.4 13.5h5.2L11.2 19.8H4.8zM13.3 5h4.4L18.3 10.5H12.7zM12.7 11.5h5.6L18.9 19.8H12.1zM21 7h4L25.6 11.5H20.4zM20.4 12.5h5.2L26.2 19.8H19.8z" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.1"/><path d="M15.5 3.6l3 1-3 1z" fill="var(--bad)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="0.8"/><path d="M2.8 21.2H29.5l-3 5.3H6.3z" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M4.5 23.4h23.6" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 26.8c2.3-1.2 4.7 1.2 7 0s4.7 1.2 7 0 4.7 1.2 7 0 4.7 1.2 7 0v1.4a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 28.2z" fill="var(--sea)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/>',
+palan:'<path d="M16 4.5v2M8.6 8.6L10 10M23.4 8.6L22 10M5 14h2M25 14h2" fill="none" stroke="var(--orb)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 16.5a7 7 0 0 1 14 0z" fill="var(--orb)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M2 16.5h28v11.4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="var(--sea)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M4.5 20h3M24 21.5h3.5M5 24.5h2.5" fill="none" stroke="var(--paper)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 29.9L14.6 18h-2.1v-1.5h7V18h-2.1l5.1 11.9z" fill="var(--wood)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M12.3 25h7.4M13.7 21.5h4.6" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>',
+puntuk:'<path d="M6 3.5L9.8 11H7.9l3 7H1.2l3-7H2.3zM26 3.5L29.7 11h-1.9l3 7h-9.7l3-7h-1.9z" fill="var(--tree)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M2 25.5h28v2.5a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 28z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M4.5 27.8C3.5 20 8 13.2 15.5 13.2c8 0 12.8 5.8 12 14.6z" fill="var(--stone)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 25.6v-6.4h10.5v6.4zM12 25.4c.3-1.6 1-2.2 2-2.2s1.7.6 2 2.2M15.6 25.4c.3-1.6 1-2.2 2-2.2s1.7.6 2 2.2" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="21.3" r="1.3" fill="none" stroke="var(--ink)" stroke-width=".9"/><circle cx="17.6" cy="21.3" r="1.3" fill="none" stroke="var(--ink)" stroke-width=".9"/><path d="M7 17.5c1.5-1.8 3-2.6 5-2.8" fill="none" stroke="var(--paper)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>',
+centr:'<path d="M16.0 0.2L16.5 1.4L17.8 1.5L16.8 2.4L17.1 3.6L16.0 3.0L14.9 3.6L15.2 2.4L14.2 1.5L15.5 1.4zM19.3 1.5L19.8 2.7L21.1 2.8L20.1 3.6L20.4 4.9L19.3 4.2L18.2 4.9L18.5 3.6L17.5 2.8L18.8 2.7zM20.7 4.5L21.2 5.7L22.5 5.8L21.5 6.7L21.8 7.9L20.7 7.3L19.6 7.9L19.9 6.7L18.9 5.8L20.2 5.7zM19.3 7.5L19.8 8.7L21.1 8.9L20.1 9.7L20.4 11.0L19.3 10.3L18.2 11.0L18.5 9.7L17.5 8.9L18.8 8.7zM16.0 8.8L16.5 10.0L17.8 10.1L16.8 11.0L17.1 12.2L16.0 11.6L14.9 12.2L15.2 11.0L14.2 10.1L15.5 10.0zM12.7 7.5L13.2 8.7L14.5 8.9L13.5 9.7L13.8 11.0L12.7 10.3L11.6 11.0L11.9 9.7L10.9 8.9L12.2 8.7zM11.3 4.5L11.8 5.7L13.1 5.8L12.1 6.7L12.4 7.9L11.3 7.3L10.2 7.9L10.5 6.7L9.5 5.8L10.8 5.7zM12.7 1.5L13.2 2.7L14.5 2.8L13.5 3.6L13.8 4.9L12.7 4.2L11.6 4.9L11.9 3.6L10.9 2.8L12.2 2.7z" fill="var(--orb)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="0.6"/><path d="M2 28c3-2.6 8-3.6 14-3.6s11 1 14 3.6v.2a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 28.2z" fill="var(--found)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.3"/><path d="M13.8 25.5V12.3h4.4v13.2z" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/><path d="M12.3 12.3V10h7.4v2.3zM10.8 28.3v-2.8h10.4v2.8z" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round" stroke-width="1.4"/>',
+drusk:'<path d="M2 24c2.5-1.5 4.5 1 7 0s4.5-1.5 7 0 4.5 1 7 0 4.5-1.5 7 0v5H2z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 6l-4 8h2.5l-3 6h9l-3-6h2.5z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M26 6l-4 8h2.5l-3 6h9l-3-6h2.5z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M16 3c-3.5 5-6.5 8.5-6.5 12.5a6.5 6.5 0 0 0 13 0c0-4-3-7.5-6.5-12.5z" fill="var(--sea)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 15.5a3 3 0 0 0 2.5 3.2" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/><path d="M5 27c2-1 4 1 6 0m10 0c2-1 4 1 6 0" fill="none" stroke="var(--paper)" stroke-width="1.1" stroke-linecap="round"/>',
+vente:'<path d="M2 26c4-1 8-3 14-3s11 2 14 3v4H2z" fill="var(--sea)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 26c3-2.5 7-4 12-4s9 1.5 12 4z" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 25l1.5-15h5l1.5 15z" fill="var(--paper)"/><path d="M13.2 13h5.6l.35 3.5h-6.3zM12.55 19.5h6.9l.35 3.5h-7.6z" fill="var(--bad)"/><path d="M12 25l1.5-15h5l1.5 15z" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M12.5 10h7M13.5 10V6.5h5V10" fill="var(--orb)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.5 6.5L16 2.5l3.5 4z" fill="var(--bad)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M21.5 8.5q2-2.5 4 0q2-2.5 4 0" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 8q1.5-2 3 0q1.5-2 3 0" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>',
+ragan:'<path d="M2 28c4-2 24-2 28 0v2H2z" fill="var(--sand-d)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 6l-3.5 9h2l-2.5 7h8l-2.5-7h2zM27 6l-3.5 9h2l-2.5 7h8l-2.5-7h2z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 18.5h9l1.5 10h-12z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 21v6M18 21v6" stroke="var(--ink)" stroke-width="1" stroke-linecap="round"/><path d="M12 10.5h8v6.5a4 4 0 0 1-8 0z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.5 13.5L10 17l5.5-.3z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><circle cx="14" cy="13" r=".9" fill="var(--ink)"/><circle cx="18" cy="13" r=".9" fill="var(--ink)"/><path d="M15.5 18.7h2.5" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M12.5 10L18 2.5l1.5 3-.5 4.5z" fill="var(--violet)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11c2-1.2 12-1.2 14 0-2 1-12 1-14 0z" fill="var(--violet)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/>',
+birzai:'<path d="M2 26h28v4H2z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M3 26l3-6h6l4 2 4-2h6l3 6z" fill="var(--found)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 12h18v8H7z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 12l3-4h14l3 4z" fill="var(--brick)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M13 20v-9h6v9z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M12.5 11L16 5l3.5 6z" fill="var(--brick)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M14.6 20v-3a1.4 1.4 0 0 1 2.8 0v3z" fill="var(--ink)"/><path d="M9 14.5h2v2H9zM21 14.5h2v2h-2zM15 12.8h2v1.8h-2z" fill="var(--ink)"/><path d="M4 28h3m4 0h4m5 0h4" stroke="var(--paper)" stroke-width="1.1" stroke-linecap="round"/>',
+rumsis:'<path d="M2 26h28v4H2z" fill="var(--found)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 18h15v8H4z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M2 19l4.5-9h10l4.5 9z" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 16h11M8 13h7" stroke="var(--sand-d)" stroke-width="1.1" stroke-linecap="round"/><path d="M6.5 20.5h3v3h-3zM13 20h3v6h-3z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M23 26l1-11h3l1 11z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M22.5 15.5l3-4 3 4z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M25.5 12L20 6.5M25.5 12L31 6.5M25.5 12L21 17.5M25.5 12L30 17.5" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M25.5 12L20 6.5M25.5 12L31 6.5M25.5 12L21 17.5M25.5 12L30 17.5" stroke="var(--paper)" stroke-width="1" stroke-linecap="round"/><circle cx="25.5" cy="12" r="1.2" fill="var(--ink)"/>',
+aukst:'<path d="M2 29c3-8 8-12 14-12s11 4 14 12z" fill="var(--found)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M2 29c2-3 5-5 9-5s7 2 9 5zM18 29c2-2.5 5-4 8-4 2 0 3.3 1 4 4z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 18.5c0-2.3 1.7-3.5 4-3.5s4 1.2 4 3.5z" fill="var(--stone)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M16 15V3" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><path d="M16 3.5h10v2.3H16z" fill="var(--orb)"/><path d="M16 5.8h10v2.3H16z" fill="var(--tree)"/><path d="M16 8.1h10v2.3H16z" fill="var(--bad)"/><path d="M16 3.5h10v6.9H16z" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/>',
+molet:'<path d="M2 28c3-4 8-5 14-5s11 1 14 5v2H2z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 17h16v8H8z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 17.5a9 9 0 0 1 18 0z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M14.5 17.5V9.2a9 9 0 0 1 3 0v8.3z" fill="var(--ink)"/><path d="M15.5 13l6-6.5 2 1.8-6 6.5z" fill="var(--muted)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M14.5 20.5h3V25h-3z" fill="var(--sea)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 3.5l.8 1.7 1.7.8-1.7.8L5 8.5l-.8-1.7L2.5 6l1.7-.8zM27 13l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z" fill="var(--orb)" stroke="var(--ink)" stroke-width="0.9" stroke-linejoin="round"/><circle cx="11" cy="5" r="1" fill="var(--orb)"/><circle cx="28" cy="4" r="1" fill="var(--orb)"/>',
+ladak:'<path d="M2 11h28v19H2z" fill="var(--found)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 11c1-3 2-4 3-3 1-3 3-3 4-1 1-2 3-2 4 0 1-3 3-3 4-1 1-2 3-2 4 0 1-2 3-3 4-1 1-2 3-2 5 0v6H2z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 16c3-1.5 7-1 8 .5s-3 2.5-6 2-3.5-1.5-2-2.5z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M15 15c3-1 9-1 12 .5s-1 3-5 3-8-2-7-3.5z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 21c3-1 8-.5 9 1s-4 2.5-7 2-3.5-2-2-3z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M19 21.5c2-1 7-1 8 .5s-2 2-5 2-4-1.5-3-2.5z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 30c3-3 8-4 14-4s11 1 14 4z" fill="var(--sand-d)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><circle cx="25" cy="5" r="2.2" fill="var(--orb)" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/>',
+stelm:'<path d="M2 28c4-1.5 24-1.5 28 0v2H2z" fill="var(--sand-d)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M16 2c-3 0-5 2-5.5 3.5C8 5 5 6.5 5 9c-2.5 1-3.5 4-2 6 0 3 3 4.5 5.5 4h15c2.5.5 5.5-1 5.5-4 1.5-2 .5-5-2-6 0-2.5-3-4-5.5-3.5C21 4 19 2 16 2z" fill="var(--tree)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12c2-1 4 0 5 1m4 0c1-1 3-2 5-1M12 7c1 1 3 1 4 0m3 1c1 1 2 1 3 0" fill="none" stroke="var(--found)" stroke-width="1.2" stroke-linecap="round"/><path d="M12 29c1.5-2 1.5-5 1-9-2-1-4-2-5-4 2 1 4 1.5 5 1l1-3h4l1 3c1 .5 3 0 5-1-1 2-3 3-5 4-.5 4-.5 7 1 9z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M15 19c-.5 3 0 5 .5 7M17.5 20c.5 2 .3 4-.5 6" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linecap="round"/><path d="M9 29c1-1 2.5-1.5 4-1.5M23 29c-1-1-2.5-1.5-4-1.5" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>',
+rokis:'<path d="M2 27h28v3H2z" fill="var(--found)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M3 15h21v12H3z" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M2 15.5l3-4h17l3 4z" fill="var(--brick)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 27V11h8v16z" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11.5L14 4l5 7.5z" fill="var(--brick)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M12.5 27v-4a1.5 1.5 0 0 1 3 0v4zM13 17v-1.5a1 1 0 0 1 2 0V17zM5.5 21v-2a1 1 0 0 1 2 0v2zM20.5 21v-2a1 1 0 0 1 2 0v2z" fill="var(--ink)"/><path d="M25.6 23.5l-1.8 2.5M29.4 23.5l1.8 2.5" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M25.2 29l.3-6.8h4l.3 6.8z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><circle cx="27.5" cy="19.8" r="2.1" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><path d="M25 18.4l2.5-2.6 2.5 2.6z" fill="var(--wood)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>',
+plat:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="21" rx="14" ry="8.5" fill="var(--river)"/><path d="M4.5 21c0-2 3-3 5.5-2.2s1.5 3-1 3.2S4.5 22.5 4.5 21z" fill="var(--found)"/><circle cx="7.5" cy="18" r="1.8" fill="var(--tree)"/><path d="M22 25.5c.5-1.6 3.5-2 5-1s0 2.4-2 2.4-3.3-.4-3-1.4z" fill="var(--found)"/><path d="M17 4v15" fill="none"/><path d="M17 4.5L17 17.5H10.5Z" fill="var(--paper)"/><path d="M17 7L22.5 16.5H17Z" fill="var(--orb)"/><path d="M11 18.5h12l-2 3h-8z" fill="var(--bad)"/><path d="M10 25h4M14 27.5h4" fill="none" stroke="var(--sea)"/></g>',
+panem:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2 21c5-2 23-2 28 0v6H2z" fill="var(--found)"/><path d="M2 27c5-1.5 9 1 14 0s9-1.5 14 0v3H2z" fill="var(--river)"/><rect x="10" y="13" width="12" height="9" fill="var(--paper)"/><path d="M9 13.5l2.5-4h9l2.5 4z" fill="var(--brick)"/><rect x="4.5" y="11" width="6" height="11" fill="var(--paper)"/><path d="M3.5 11.5L7.5 4l4 7.5z" fill="var(--brick)"/><rect x="21.5" y="11" width="6" height="11" fill="var(--paper)"/><path d="M20.5 11.5L24.5 4l4 7.5z" fill="var(--brick)"/><path d="M14 22v-3.5a2 2 0 0 1 4 0V22z" fill="var(--wood)"/></g><g fill="var(--ink)"><rect x="6.7" y="14" width="1.6" height="2.2"/><rect x="23.7" y="14" width="1.6" height="2.2"/><rect x="12" y="15" width="1.5" height="2"/><rect x="18.5" y="15" width="1.5" height="2"/></g>',
+pakr:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 10.5L5.5 7h21l3 3.5z" fill="var(--brick)"/><rect x="3" y="10.5" width="26" height="9.5" fill="var(--sand)"/><path d="M9.5 10.5L16 5l6.5 5.5z" fill="var(--paper)"/><g fill="var(--paper)" stroke-width="1.1"><rect x="10.3" y="10.5" width="1.8" height="9.5"/><rect x="13.5" y="10.5" width="1.8" height="9.5"/><rect x="16.7" y="10.5" width="1.8" height="9.5"/><rect x="19.9" y="10.5" width="1.8" height="9.5"/></g><rect x="4.8" y="12.8" width="2.8" height="3.5" fill="var(--sea)"/><rect x="24.4" y="12.8" width="2.8" height="3.5" fill="var(--sea)"/><path d="M2 23.5c5-1 9 1 14 0s9-1 14 0V30H2z" fill="var(--river)"/><path d="M4 28.5V26Q16 17 28 26v2.5h-3Q16 21.5 7 28.5z" fill="var(--stone)"/></g>',
+zerv:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2 18h28v8H2z" fill="var(--found)"/><path d="M17.5 11L23 6.5l5.5 4.5z" fill="var(--muted)"/><rect x="18.5" y="11" width="9" height="6.5" fill="var(--wood)"/><path d="M2.5 13.5L9.5 6l7 7.5z" fill="var(--muted)"/><rect x="4" y="13.5" width="11" height="7.5" fill="var(--wood)"/><rect x="8" y="15" width="3" height="3" fill="var(--sea)" stroke-width="1.1"/><path d="M4 17h3.5M11.5 17H15M18.5 14.3h9" fill="none" stroke-width="1"/><path d="M2 24c4-1.5 7 2 11 1s7-3 11-1 4 1 6 .5V30H2z" fill="var(--river)"/><rect x="23.3" y="22" width="3" height="4.5" rx="1" fill="var(--paper)"/><path d="M20.5 22.5a4.3 3.6 0 0 1 8.6 0z" fill="var(--sand-d)"/></g>',
+visty:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="23" width="28" height="6" rx="2" fill="var(--found)"/><ellipse cx="24" cy="25.5" rx="6" ry="2.6" fill="var(--river)"/><path d="M9 27l2-13h6l2 13z" fill="var(--wood)"/><path d="M10 14l4-4.5 4 4.5z" fill="var(--muted)"/><path d="M12.5 27v-3a1.5 1.5 0 0 1 3 0v3z" fill="var(--ink)"/><g fill="var(--paper)"><rect x="12.8" y="1.5" width="2.4" height="21" rx=".6" transform="rotate(45 14 12)"/><rect x="12.8" y="1.5" width="2.4" height="21" rx=".6" transform="rotate(-45 14 12)"/></g><circle cx="14" cy="12" r="1.5" fill="var(--bad)"/></g>',
+krek:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2 26.5h28V29H2z" fill="var(--found)"/><g fill="var(--wood)"><rect x="8" y="19" width="2.6" height="8" rx=".8"/><rect x="12" y="19" width="2.6" height="8" rx=".8"/><rect x="21" y="19" width="2.6" height="8" rx=".8"/><rect x="24.5" y="19" width="2.6" height="8" rx=".8"/><path d="M7 20C5 14 8 8 14 6.5c4-1 7 2.5 11 4 3.5 1.5 4 6 3 9.5-3 2-17 2-21 0z"/><path d="M28 13q2.5 2 1.5 6" fill="none"/><path d="M3.2 18.5C2.5 14 5 11.5 8 12.5c2.5 1 3 6 1 8.5l-1.5 4L5.5 21C4 21 3.5 20 3.2 18.5z"/></g><path d="M7.2 12.7q-.4-2.6 2-3.4" fill="none" stroke-width="1.3"/><path d="M14 7.5c-1 2-1 6 0 9" fill="none" stroke-width="1"/><circle cx="5.6" cy="15.6" r=".9" fill="var(--ink)" stroke="none"/></g>',
+kedain:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="27.5" rx="14" ry="2.5" fill="var(--found)"/><path d="M6 27v-4M26 27v-4" fill="none" stroke-width="1.8"/><circle cx="6" cy="19" r="4.3" fill="var(--tree)"/><circle cx="26" cy="19.5" r="3.8" fill="var(--tree)"/><path d="M12.5 27.5l1.3-14h4.4l1.3 14z" fill="var(--paper)"/><rect x="11.5" y="12" width="9" height="2.2" rx=".6" fill="var(--stone)"/><rect x="14.3" y="7.5" width="3.4" height="4.5" fill="var(--paper)"/><path d="M13.8 7.8L16 3.8l2.2 4z" fill="var(--muted)"/><path d="M15 24.5v-3.5a1 1 0 0 1 2 0v3.5zM15.4 18.5v-2h1.2v2z" fill="var(--ink)" stroke-width="1"/></g><path d="M17.2 .4a2 2 0 1 0 0 3.6a1.5 1.5 0 1 1 0-3.6z" fill="var(--orb)" stroke="var(--ink)" stroke-width=".9" stroke-linejoin="round"/>',
+orvid:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2 25c6-2 22-2 28 0v4H2z" fill="var(--found)"/><path d="M17.5 4.5h4V9H25v4h-3.5v13h-4V13H14V9h3.5z" fill="var(--stone)"/><path d="M23.5 27l1-8.5h5l1 8.5z" fill="var(--wood)"/><ellipse cx="27" cy="18.5" rx="2.6" ry="1.1" fill="var(--sand)"/><path d="M24.5 23c1.2-.5 2.2.5 3 1.5" fill="none" stroke-width="1"/><path d="M2.5 27.5C1.5 21 5 16.5 10 17s6.5 5.5 5.5 10.5z" fill="var(--stone)"/><circle cx="7" cy="21.5" r=".9" fill="var(--ink)"/><circle cx="11" cy="21.5" r=".9" fill="var(--ink)"/><path d="M7 24.5q2 1.3 4 0" fill="none" stroke-width="1.1"/><path d="M15.5 28c0-2 1.5-3 3.5-3s3.5 1 3.5 3z" fill="var(--muted)"/></g>',
+ogins:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2 25.5h24v3H2z" fill="var(--found)"/><path d="M1.8 12.5L4.3 9h15.4l2.5 3.5z" fill="var(--muted)"/><rect x="2.5" y="12.5" width="19" height="13" fill="var(--paper)"/><path d="M8 13V8.3h8V13" fill="var(--paper)"/><path d="M7.5 8.5C8 5 10 3 12 3s4 2 4.5 5.5z" fill="var(--brick)"/><circle cx="12" cy="6.3" r="1" fill="var(--orb)" stroke-width="1"/><path d="M10.3 25.5v-4a1.7 1.7 0 0 1 3.4 0v4z" fill="var(--wood)"/></g><g fill="var(--sea)" stroke="var(--ink)" stroke-width="1"><rect x="4" y="15" width="2.2" height="3"/><rect x="4" y="20.5" width="2.2" height="3"/><rect x="17.8" y="15" width="2.2" height="3"/><rect x="17.8" y="20.5" width="2.2" height="3"/><rect x="10.9" y="14.5" width="2.2" height="3"/></g><g stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"><path d="M27.6 13V3.5c1.8.6 3 2 2.4 4.5" fill="none"/><ellipse cx="25.6" cy="13.3" rx="2.3" ry="1.7" transform="rotate(-20 25.6 13.3)" fill="var(--violet)"/></g>',
+kudir:'<g stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2 14v14.5q7-2 14 1 7-3 14-1V14z" fill="var(--brick)"/><path d="M3.5 13q6.5-2 12.5 1.5v13q-6-3-12.5-1z" fill="var(--paper)"/><path d="M28.5 13q-6.5-2-12.5 1.5v13q6-3 12.5-1z" fill="var(--paper)"/><path d="M5.5 17q4.5-1 8.5 1M5.5 20.5q4.5-1 8.5 1M18 18q4.5-2 8.5-1M18 21.5q4.5-2 8.5-1" fill="none" stroke="var(--muted)" stroke-width="1"/><path d="M8 11V3.5l4-1V10" fill="none"/></g><g fill="var(--ink)"><ellipse cx="7" cy="11.2" rx="1.6" ry="1.2"/><ellipse cx="11" cy="10.2" rx="1.6" ry="1.2"/><circle cx="9" cy="18.3" r="1"/><circle cx="12" cy="20.8" r="1"/><circle cx="21" cy="19.8" r="1"/><circle cx="24.5" cy="17.8" r="1"/></g><g stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"><path d="M19.5 12V1.5" fill="none" stroke-linecap="round"/><rect x="20" y="2" width="9" height="2.3" fill="var(--orb)"/><rect x="20" y="4.3" width="9" height="2.3" fill="var(--tree)"/><rect x="20" y="6.6" width="9" height="2.3" fill="var(--bad)"/></g>',
+};
+LT_PLACES.forEach(p=>{p.short=LT_SHORT[p.id]});
+const ltIco=(p,cls)=>LT_ICON[p.id]?`<svg class="${cls||'lti'}" viewBox="0 0 32 32" aria-hidden="true">${LT_ICON[p.id]}</svg>`:p.ic;
+const ltIcoEl=(p,cls)=>{const s=h('span',{cls:cls});s.innerHTML=ltIco(p);return s};
+/* piešinio poslinkiai, kad artimos vietos neuždengtų viena kitos (tikros koordinatės lieka lon/lat) */
+[['vente',.14,.03],['orvid',-.14,.10],['plat',.04,.06],['ogins',.02,-.02],['rumsis',.12,-.03],['parnid',-.02,-.02],['merid',.04,0]].forEach(([id,dx,dy])=>{const p=LT_PLACES.find(q=>q.id===id);p.mx+=dx;p.my+=dy});
+WORLDS.lt={n:'Lietuva',ic:'🗺️',lv:['Pirmieji atradimai','Keliautojas','Tyrinėtojas','Lietuvos žinovas'],t:LT_PLACES.map(p=>p.id).join(' ')};
+LT_PLACES.forEach(p=>{NAMES[p.id]=p.n});
+let ltOpen=null;
+const ltCalm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ltX=lon=>40+(lon-20.9)*52, ltY=lat=>12+(56.5-lat)*90;
+const ltPts=a=>a.map(p=>ltX(p[0]).toFixed(1)+' '+ltY(p[1]).toFixed(1));
+const ltPath=a=>'M'+ltPts(a).join('L')+'Z';
+const ltLine=a=>'M'+ltPts(a).join('L');
+/* supaprastinta (piešta) Lietuvos siena: šiaurės pajūris → Latvija → Baltarusija → Lenkija → Rusija → Nemunas → marių krantas */
+const LT_BORDER=[[21.06,56.07],[21.24,56.17],[21.55,56.30],[22.0,56.40],[22.6,56.38],[23.1,56.33],[23.6,56.37],[24.1,56.25],[24.5,56.44],[24.9,56.43],[25.3,56.17],[25.7,56.13],[26.0,55.95],[26.3,55.76],[26.62,55.68],[26.75,55.55],[26.84,55.30],[26.6,55.13],[26.25,55.05],[25.95,54.92],[25.85,54.80],[25.86,54.62],[25.80,54.50],[25.65,54.40],[25.75,54.28],[25.55,54.17],[25.3,54.15],[25.0,54.12],[24.8,53.98],[24.4,53.90],[24.05,53.93],[23.85,53.96],[23.50,53.94],[23.47,54.10],[23.35,54.24],[23.0,54.38],[22.79,54.36],[22.68,54.47],[22.72,54.65],[22.78,54.76],[22.80,54.86],[22.70,54.96],[22.85,55.06],[22.5,55.08],[22.0,55.08],[21.65,55.20],[21.45,55.25],[21.27,55.24],[21.18,55.34],[21.25,55.45],[21.22,55.55],[21.20,55.68],[21.10,55.75],[21.07,55.92]];
+const LT_SPIT=[[21.11,55.70],[21.09,55.60],[21.03,55.42],[20.97,55.28],[20.92,55.28],[20.98,55.42],[21.04,55.60],[21.07,55.70]];
+const LT_SEA=[[20.0,57.0],[21.15,57.0],[21.18,56.07],[21.19,55.92],[21.2,55.75],[21.07,55.70],[21.04,55.60],[20.98,55.42],[20.92,55.28],[20.6,55.05],[20.0,54.0]];
+const LT_LAGOON=[[21.11,55.70],[21.20,55.68],[21.22,55.55],[21.25,55.45],[21.18,55.34],[21.27,55.24],[21.25,55.05],[20.95,55.05],[20.97,55.28],[21.03,55.42],[21.09,55.60]];
+const LT_NEMUNAS=[[23.97,54.02],[24.0,54.20],[24.05,54.40],[24.02,54.60],[23.90,54.90],[23.60,55.00],[23.2,55.07],[22.85,55.07],[22.5,55.08],[22.0,55.08],[21.65,55.20],[21.4,55.27]];
+const LT_NERIS=[[25.9,54.95],[25.5,54.75],[25.28,54.69],[25.0,54.80],[24.85,54.89],[24.6,55.00],[24.28,55.08],[24.0,54.98],[23.90,54.90]];
+const LT_CITIES=[['Vilnius',25.28,54.69,0,20],['Kaunas',23.90,54.90,-14,-8],['Klaipėda',21.13,55.71,14,0],['Šiauliai',23.32,55.93,0,14],['Panevėžys',24.36,55.73,0,0]];
+/* Piešinio puošmenos (tikros koordinatės): miškai, ežerai, kopos, kalvos – atsiveria, kai išsisklaido rūkas */
+const LT_FOREST=[[24.3,54.15],[24.55,54.22],[24.75,54.12],[24.45,54.32],[25.75,55.12],[25.9,55.22],[23.45,54.72],[23.62,54.78],[21.75,55.88],[21.95,55.78],[22.45,55.55],[25.15,54.95],[26.3,55.38],[24.1,55.45],[23.2,54.3]];
+const LT_LAKES=[[26.0,55.42,7,3.5],[25.4,55.25,6,3],[26.25,55.72,6,3],[21.86,56.0,5,3.5],[24.95,54.62,5,2.5],[26.45,55.6,4,2.5]];
+const LT_HILLS=[[22.25,55.75],[22.45,55.85],[26.3,55.18],[25.55,54.35]];
+function ltScene(coins,seen){
+  const n=builtCount(coins),all=n>=LT_PLACES.length,P=(lon,lat)=>[ltX(lon).toFixed(1),ltY(lat).toFixed(1)];
+  const land=ltPath(LT_BORDER),spit=ltPath(LT_SPIT);
+  const tree=([lo,la])=>{const[x,y]=P(lo,la);return`<path d="M${x} ${+y-7}l-4.5 7h9z M${+x+6} ${+y-4}l-3.5 5.5h7z" fill="var(--tree)"/><path d="M${x} ${y}v2" stroke="var(--tree)" stroke-width="1.2"/>`};
+  const lake=([lo,la,rx,ry])=>{const[x,y]=P(lo,la);return`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--sea)" stroke="var(--river)" stroke-width=".8"/>`};
+  const hill=([lo,la])=>{const[x,y]=P(lo,la);return`<path d="M${+x-7} ${y}q7-9 14 0" fill="none" stroke="var(--tree)" stroke-width="1.4" stroke-linecap="round"/>`};
+  const found=LT_PLACES.slice(0,n);
+  /* kelionės takeliai: kiekviena nauja vieta sujungiama su artimiausia jau atrasta, lenkta linija */
+  const trail=found.slice(1).map((p,k)=>{const i=k+1,[x,y]=P(p.mx,p.my).map(Number);let b=null,d=1e9;
+    for(let j=0;j<i;j++){const[qx,qy]=P(found[j].mx,found[j].my).map(Number),dd=(qx-x)**2+(qy-y)**2;if(dd<d){d=dd;b=[qx,qy]}}
+    const mx=(x+b[0])/2+(b[1]-y)*.18,my=(y+b[1])/2+(x-b[0])*.18;return`M${b[0]} ${b[1]}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x} ${y}`});
+  let s=`<defs><clipPath id="ltclip"><path d="${land}"/><path d="${spit}"/></clipPath>
+   <filter id="ltwob"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+   <filter id="ltcloud"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>
+   <radialGradient id="lthole"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+   <mask id="ltfog" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="290"><rect width="360" height="290" fill="#fff"/><g filter="url(#ltcloud)">${found.map((p,i)=>{const[x,y]=P(p.mx,p.my);return`<circle class="${i>=seen?'clear':''}" cx="${x}" cy="${y}" r="40" fill="url(#lthole)"/>`}).join('')}</g></mask></defs>
+   <rect width="360" height="290" fill="var(--nb)"/>
+   <path d="${ltPath(LT_SEA)}" fill="var(--sea)"/><path d="${ltPath(LT_LAGOON)}" fill="var(--sea)"/>
+   <g fill="none" stroke="var(--river)" stroke-width="1.2" stroke-linecap="round" opacity=".6">${[[14,70],[30,100],[12,190],[28,230],[40,130]].map(([x,y],i)=>`<path class="ltwave" style="animation-delay:-${i*.7}s" d="M${x} ${y}q3-3 6 0t6 0"/>`).join('')}</g>
+   <g class="ltboat"><path d="M30 90h14l-3 4h-8z" fill="var(--bad)"/><path d="M37 89.5V77l6 11z" fill="var(--card)" stroke="var(--ink)" stroke-width=".6"/><path d="M36 89.5V80l-4 9z" fill="var(--orb)"/></g>
+   <g filter="url(#ltwob)"><path d="${land}" fill="var(--found)"/><path d="${spit}" fill="var(--sand)"/></g>
+   <g clip-path="url(#ltclip)">${LT_LAKES.map(lake).join('')}${LT_HILLS.map(hill).join('')}${LT_FOREST.map(tree).join('')}
+     <g fill="none" stroke="var(--sand-d)" stroke-width="1.1" stroke-linecap="round">${[[21.02,55.5],[20.99,55.38],[21.06,55.62]].map(([lo,la])=>{const[x,y]=P(lo,la);return`<path d="M${+x-3} ${y}q3-3 6 0"/>`}).join('')}</g></g>
+   <g fill="none" stroke="var(--river)" stroke-linecap="round" stroke-linejoin="round"><path d="${ltLine(LT_NEMUNAS)}" stroke-width="2.6"/><path d="${ltLine(LT_NERIS)}" stroke-width="1.8"/></g>
+   ${all?'':`<g clip-path="url(#ltclip)"><rect width="360" height="290" fill="var(--fog)" mask="url(#ltfog)" opacity=".93"/></g>`}
+   <g filter="url(#ltwob)" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"><path d="${land}"/><path d="${spit}" stroke-width="1.4"/></g>
+   ${trail.map((d,k)=>`<g class="${k+1>=seen?'lttrailnew':''}"><path class="lttrail" d="${d}" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/></g>`).join('')}
+   ${found.filter((p,i)=>i%2===0).map((p,k)=>{const[x,y]=P(p.mx,p.my).map(Number);return`<path class="lttwinkle" style="animation-delay:${(k*.53%2.6).toFixed(2)}s" d="M${x+13} ${y-15}l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="var(--orb)"/>`}).join('')}
+   ${[[60,0,1],[200,-23,.8]].map(([y,d,sc])=>`<g class="ltcloud" style="animation-delay:${d}s"><g transform="translate(0 ${y}) scale(${sc})" fill="var(--cloud)" opacity=".7"><ellipse cx="0" cy="0" rx="20" ry="8"/><circle cx="-7" cy="-5" r="8"/><circle cx="6" cy="-7" r="10"/></g></g>`).join('')}
+   ${ltCalm?'':`<g><animateMotion dur="19s" repeatCount="indefinite" path="M-30 250C80 170 200 230 400 40"/><g transform="scale(1.1)"><path class="ltwing" d="M-2 -1q-6-7-12-5q6 2 9 6z" fill="var(--card)" stroke="var(--ink)" stroke-width=".7"/><ellipse cx="0" cy="0" rx="7" ry="2.6" fill="var(--card)" stroke="var(--ink)" stroke-width=".7"/><path d="M7 -1l6 1.5-6 .5z" fill="var(--bad)"/><path d="M-7 0l-4 2" stroke="var(--bad)" stroke-width="1"/><path class="ltwing" d="M1 -1q4-8 11-7q-5 3-7 8z" fill="var(--ink)"/></g></g>`}
+   <g font-size="9" opacity=".55" letter-spacing="2"><text x="215" y="11" text-anchor="middle">LATVIJA</text><text x="300" y="270" text-anchor="middle">BALTARUSIJA</text><text x="150" y="268" text-anchor="middle">LENKIJA</text><text x="62" y="222" text-anchor="middle">RUSIJA</text></g>
+   <text x="18" y="150" font-size="10" opacity=".6" text-anchor="middle" transform="rotate(-90 18 150)" letter-spacing="1.5">BALTIJOS JŪRA</text>
+   <g transform="translate(30 34)" opacity=".75"><circle r="13" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/><path d="M0-11L3 0L0 11L-3 0Z" fill="var(--ink)"/><path d="M0-11L3 0H-3Z" fill="var(--bad)"/><path d="M-11 0H11" stroke="var(--ink)" stroke-width=".8"/><text y="-15.5" font-size="7.5" font-weight="800" text-anchor="middle">Š</text></g>
+   <g font-size="8" opacity=".7">${LT_CITIES.map(c=>`<circle cx="${ltX(c[1]).toFixed(1)}" cy="${ltY(c[2]).toFixed(1)}" r="1.8"/><text x="${(ltX(c[1])+c[3]).toFixed(1)}" y="${(ltY(c[2])+c[4]+3).toFixed(1)}" text-anchor="${c[3]>0?'start':c[3]<0?'end':'middle'}">${c[0]}</text>`).join('')}</g>`;
+  LT_PLACES.forEach((p,i)=>{
+    const[x,y]=P(p.mx,p.my);
+    const dl=(Math.min(Math.max(0,i-seen),12)*0.25).toFixed(2);
+    if(i<n&&i>=seen)s+=`<circle class="ltripple" style="animation-delay:${dl}s" cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--orb)" stroke-width="2"/>`+
+      [0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4+.3,r=22+(k%2)*8;return`<path class="ltspark" style="animation-delay:${(+dl+.25).toFixed(2)}s;--dx:${(Math.cos(a)*r).toFixed(1)}px;--dy:${(Math.sin(a)*r).toFixed(1)}px" d="M${x} ${+y-3.5}l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="${['var(--orb)','var(--violet)','var(--teal)','var(--bad)'][k%4]}"/>`}).join('');
+    if(i<n)s+=`<g class="ltpin${i>=seen?' new':''}${ltOpen===i?' on':''}" data-lt="${i}" style="animation-delay:${i>=seen?dl+'s,'+(+dl+1).toFixed(2)+'s':'-'+(i*.41).toFixed(2)+'s'}"><circle cx="${x}" cy="${y}" r="11"/>${LT_ICON[p.id]?`<svg x="${(+x-9).toFixed(1)}" y="${(+y-9).toFixed(1)}" width="18" height="18" viewBox="0 0 32 32">${LT_ICON[p.id]}</svg>`:`<text x="${x}" y="${(+y+4.2).toFixed(1)}" font-size="11.5" text-anchor="middle">${p.ic}</text>`}</g>`;
+    else if(i===n)s+=`<g class="ltpin next" data-lt="${i}"><circle cx="${x}" cy="${y}" r="10" class="ghostslot"/><text x="${x}" y="${(+y+4.5).toFixed(1)}" font-size="12" text-anchor="middle">?</text></g>`;
+  });
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 290');svg.setAttribute('class','scene ltmap');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`Lietuvos žemėlapis: atrasta ${n} vietų iš ${LT_PLACES.length}`);svg.innerHTML=s;
+  svg.innerHTML+=`<g id="lttouch" pointer-events="none"></g>`;svg.style.touchAction='pan-y';
+  svg.addEventListener('click',e=>{const g=e.target.closest('[data-lt]');if(g)ltSelect(+g.dataset.lt);else ltBubble(null)});
+  /* braukiant pirštu: paskui pirštą byra žvaigždutės, o paliestos vietos sušoka */
+  let lastT=0,lastPin=null;
+  const touch=e=>{const now=performance.now();if(ltCalm||now-lastT<45)return;lastT=now;
+    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const col=['var(--orb)','var(--violet)','var(--teal)','var(--bad)'][Math.floor(Math.random()*4)];
+    const d=document.createElementNS('http://www.w3.org/2000/svg','path');d.setAttribute('class','ltdust');d.setAttribute('fill',col);
+    d.setAttribute('d',`M${q.x.toFixed(1)} ${(q.y-4).toFixed(1)}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z`);
+    svg.querySelector('#lttouch').append(d);setTimeout(()=>d.remove(),900);
+    const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('.ltpin:not(.next)');
+    if(g&&g!==lastPin)ltPoke(g);lastPin=g;};
+  svg.addEventListener('pointerdown',touch);svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')touch(e)});
+  svg.addEventListener('pointerup',()=>{lastPin=null});
+  return h('div',{cls:'ltwrap'},svg);
+}
+function ltPoke(g){
+  const k='poke'+(+g.dataset.lt%3);g.classList.remove('poke0','poke1','poke2');void g.getBBox();
+  g.style.animationDelay='0s';g.classList.add(k);g.addEventListener('animationend',()=>g.classList.remove(k),{once:true});
+}
+function ltSelect(i){
+  ltOpen=i;const svg=document.querySelector('.ltmap');
+  if(svg){svg.querySelectorAll('.ltpin.on').forEach(g=>g.classList.remove('on'));const g=svg.querySelector(`.ltpin[data-lt="${i}"]`);if(g){if(!g.classList.contains('next'))g.classList.add('on');ltPoke(g)}ltBubble(i)}
+  const st=document.getElementById('ltstory');if(st)st.replaceWith(ltStory(S.coins,false));
+  const gr=document.getElementById('ltgrid');if(gr)gr.replaceWith(ltGrid(S.coins));
+}
+/* iššokantis burbulas virš vietos su trumpu faktu */
+function ltBubble(i){
+  const wrap=document.querySelector('.ltwrap');if(!wrap)return;
+  wrap.querySelectorAll('.ltbub').forEach(b=>b.remove());
+  const n=builtCount(S.coins);if(i==null||i>n||i>=LT_PLACES.length)return;
+  const p=LT_PLACES[i],known=i<n,svg=wrap.querySelector('svg'),W=svg.clientWidth,H=svg.clientHeight;
+  const x=ltX(p.mx)/360*W,y=ltY(p.my)/290*H;
+  const b=h('div',{cls:'ltbub',role:'dialog','aria-label':known?p.n:'Paslaptinga vieta'},
+    h('button',{cls:'ltx','aria-label':'Uždaryti',on:{click:()=>ltBubble(null)}},'×'),
+    h('div',{cls:'row',style:'gap:10px;align-items:flex-start'},(known?ltIcoEl(p,'ltbubic'):h('span',{cls:'ltbubic'},'❓')),
+      h('div',{cls:'grow'},h('b',null,known?p.n:'Paslaptinga vieta'),h('p',null,known?p.short:`📍 ${p.where}. Surink dar ${AT[i]-S.coins} tšk.!`))),
+    known?h('button',{cls:'ltmore',on:{click:()=>{const st=document.getElementById('ltstory');if(st)st.scrollIntoView({behavior:ltCalm?'auto':'smooth',block:'center'})}}},'Visa istorija ↓'):null);
+  wrap.append(b);
+  const bw=b.offsetWidth,bh=b.offsetHeight,left=Math.max(6,Math.min(W-bw-6,x-bw/2)),up=y-bh-16>4;
+  b.style.left=left+'px';b.style.top=(up?y-bh-16:y+16)+'px';b.style.setProperty('--ax',(x-left)+'px');b.classList.add(up?'up':'down');
+}
+function ltStory(coins,fresh){
+  const n=builtCount(coins),i=ltOpen;
+  if(i==null||i>n)return h('p',{cls:'note',id:'ltstory'},n?'Paliesk vietą žemėlapyje ir perskaityk jos istoriją.':'Spręsk užduotis – už taškus atrasi įžymiausias Lietuvos vietas ir nuspalvinsi visą žemėlapį!');
+  const p=LT_PLACES[i];
+  if(i===n)return h('div',{cls:'card stack ltcard',id:'ltstory'},h('div',{cls:'row'},h('span',{cls:'ltbig'},'❓'),h('div',{cls:'grow'},h('h2',null,'Paslaptinga vieta'),h('span',{cls:'muted',style:'font-weight:700'},'📍 '+p.where))),
+    h('p',null,`Surink dar ${AT[i]-coins} tšk. ir sužinosi, kas čia slepiasi!`));
+  return h('div',{cls:'card stack ltcard',id:'ltstory'},
+    fresh?h('div',{cls:'label',style:'color:var(--teal-d)'},'Naujas atradimas!'):null,
+    h('div',{cls:'row'},ltIcoEl(p,'ltbig'),h('div',{cls:'grow'},h('h2',null,p.n),h('span',{cls:'muted',style:'font-weight:700'},'📍 '+p.where))),
+    h('p',null,p.story));
+}
+function ltGrid(coins){
+  const n=builtCount(coins);
+  return h('div',{cls:'ltgrid',id:'ltgrid','aria-label':'Mano kolekcija'},LT_PLACES.map((p,i)=>h('button',{'aria-label':i<n?p.n:'Dar neatrasta vieta',disabled:i>n,'aria-pressed':String(ltOpen===i),on:{click:()=>ltSelect(i)}},i<n?ltIcoEl(p,'ltgi'):i===n?'?':'')));
+}
+function tall(x,y,c,c2,i,tw){
+  const hh=tw?58+(i%4)*10:32+(i%3)*8,w=tw?22:26,cols=tw?2:3;
+  let s=`<rect x="${x-w/2}" y="${y-hh}" width="${w}" height="${hh}" rx="1.5" fill="${c}"/>`;
+  if(tw)s+=`<rect x="${x-7}" y="${y-hh-6}" width="14" height="6" fill="${c2}"/><path d="M${x} ${y-hh-6}v-9" stroke="#1B2B4B" stroke-width="1.3"/><circle cx="${x}" cy="${y-hh-16}" r="2" fill="#FF4D5E"/>`;
+  for(let yy=y-hh+5;yy<y-8;yy+=9)for(let k=0;k<cols;k++)s+=`<rect x="${x-w/2+3.5+k*((w-7)/cols+(cols==2?1.5:0))}" y="${yy}" width="${cols==2?5.5:4.5}" height="5" fill="var(--win)"/>`;
+  return s+`<rect x="${x-3}" y="${y-7}" width="6" height="7" fill="#1B2B4B" opacity=".6"/>`;
+}
+const DRAW={
+ /* city */
+ tree:(x,y)=>`<rect x="${x-2}" y="${y-11}" width="4" height="11" fill="#8B5A2B"/><circle cx="${x}" cy="${y-19}" r="11" fill="#2FA866"/><circle cx="${x-5}" cy="${y-15}" r="6" fill="#49C984"/>`,
+ house:(x,y,c)=>`<rect x="${x-12}" y="${y-16}" width="24" height="16" fill="#FFF3D6"/><polygon points="${x-15},${y-16} ${x},${y-29} ${x+15},${y-16}" fill="${c}"/><rect x="${x-8}" y="${y-10}" width="6" height="10" fill="#8B5A2B"/><rect x="${x+2}" y="${y-12}" width="6" height="6" fill="var(--win)" stroke="#1B2B4B" stroke-width=".8"/>`,
+ shop:(x,y,c,c2)=>{let s=`<rect x="${x-14}" y="${y-18}" width="28" height="18" fill="#FFF3D6"/><rect x="${x-16}" y="${y-24}" width="32" height="7" rx="2" fill="${c}"/>`;for(let k=0;k<4;k++)s+=`<rect x="${x-13+k*8}" y="${y-24}" width="4" height="7" fill="#fff" opacity=".8"/>`;return s+`<rect x="${x-11}" y="${y-13}" width="12" height="8" fill="var(--win)" stroke="#1B2B4B" stroke-width=".8"/><rect x="${x+4}" y="${y-12}" width="6" height="12" fill="${c2}"/>`},
+ school:(x,y,c,c2)=>`<rect x="${x-16}" y="${y-22}" width="32" height="22" fill="#FFD9A0"/><rect x="${x-17}" y="${y-26}" width="34" height="5" fill="${c}"/><circle cx="${x}" cy="${y-15}" r="4" fill="#fff" stroke="#1B2B4B" stroke-width="1"/><path d="M${x} ${y-15}v-2.5M${x} ${y-15}h2" stroke="#1B2B4B" stroke-width="1"/><rect x="${x-3}" y="${y-8}" width="6" height="8" fill="#8B5A2B"/><rect x="${x-13}" y="${y-10}" width="6" height="5" fill="var(--win)"/><rect x="${x+7}" y="${y-10}" width="6" height="5" fill="var(--win)"/><path d="M${x+12} ${y-26}v-12" stroke="#1B2B4B" stroke-width="1.2"/><polygon points="${x+12},${y-38} ${x+20},${y-35} ${x+12},${y-32}" fill="${c2}"/>`,
+ block:(x,y,c,c2,i)=>tall(x,y,c,c2,i,false),
+ tower:(x,y,c,c2,i)=>tall(x,y,c,c2,i,true),
+ wheel:(x,y,c)=>{let s=`<path d="M${x-9} ${y}L${x} ${y-24}L${x+9} ${y}" stroke="#59627A" stroke-width="2.5" fill="none"/><circle cx="${x}" cy="${y-24}" r="15" fill="none" stroke="${c}" stroke-width="3"/>`;
+   for(let k=0;k<6;k++){const a=k*Math.PI/3,dx=Math.cos(a)*15,dy=Math.sin(a)*15;s+=`<path d="M${x} ${y-24}l${dx.toFixed(1)} ${dy.toFixed(1)}" stroke="${c}" stroke-width="1.2"/><circle cx="${(x+dx).toFixed(1)}" cy="${(y-24+dy).toFixed(1)}" r="3.2" fill="${WALL[k]}"/>`}
+   return s+`<circle cx="${x}" cy="${y-24}" r="2.5" fill="#1B2B4B"/>`},
+ /* farm */
+ apple:(x,y)=>`<rect x="${x-2}" y="${y-11}" width="4" height="11" fill="#8B5A2B"/><circle cx="${x}" cy="${y-20}" r="11" fill="#3CB371"/><circle cx="${x-4}" cy="${y-23}" r="2.2" fill="#E5383B"/><circle cx="${x+5}" cy="${y-19}" r="2.2" fill="#E5383B"/><circle cx="${x-1}" cy="${y-15}" r="2.2" fill="#E5383B"/>`,
+ crop:(x,y)=>{let s=`<rect x="${x-15}" y="${y-5}" width="30" height="5" rx="2" fill="#8B5A2B"/>`;for(let k=0;k<4;k++)s+=`<path d="M${(x-11+k*7.3).toFixed(1)} ${y-5}v-6m0 2l-3-3m3 3l3-3" stroke="#2FA866" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;return s},
+ barn:(x,y)=>`<rect x="${x-15}" y="${y-19}" width="30" height="19" fill="#D8433B"/><polygon points="${x-17},${y-19} ${x-9},${y-30} ${x+9},${y-30} ${x+17},${y-19}" fill="#8E2B25"/><rect x="${x-6}" y="${y-13}" width="12" height="13" fill="#FFF3D6"/><path d="M${x-6} ${y-13}l12 13m0-13l-12 13" stroke="#8E2B25" stroke-width="1.2"/>`,
+ cow:(x,y)=>`<path d="M${x-7} ${y-6}v6m4-6v6m6-6v6m4-6v6" stroke="#1B2B4B" stroke-width="1.6"/><ellipse cx="${x}" cy="${y-10}" rx="11" ry="6" fill="#fff" stroke="#1B2B4B" stroke-width=".8"/><circle cx="${x-3}" cy="${y-11}" r="2.6" fill="#1B2B4B"/><circle cx="${x+4}" cy="${y-8}" r="2" fill="#1B2B4B"/><circle cx="${x+11}" cy="${y-14}" r="4" fill="#fff" stroke="#1B2B4B" stroke-width=".8"/><circle cx="${x+12.5}" cy="${y-14.5}" r=".9" fill="#1B2B4B"/><ellipse cx="${x+13}" cy="${y-12}" rx="2.2" ry="1.4" fill="#FF9DB8"/>`,
+ hay:(x,y)=>`<circle cx="${x}" cy="${y-9}" r="9" fill="#F2C14E" stroke="#C99A2E" stroke-width="1.2"/><circle cx="${x}" cy="${y-9}" r="5" fill="none" stroke="#C99A2E" stroke-width="1.2"/><circle cx="${x}" cy="${y-9}" r="1.5" fill="#C99A2E"/>`,
+ sheep:(x,y)=>`<path d="M${x-5} ${y-5}v5m8-5v5" stroke="#1B2B4B" stroke-width="1.6"/><ellipse cx="${x}" cy="${y-10}" rx="10" ry="7" fill="#fff" stroke="#C9CED8" stroke-width="1"/><circle cx="${x-6}" cy="${y-14}" r="3.5" fill="#fff"/><circle cx="${x+1}" cy="${y-16}" r="3.5" fill="#fff"/><circle cx="${x+9}" cy="${y-12}" r="3.8" fill="#1B2B4B"/>`,
+ silo:(x,y,c)=>`<rect x="${x-8}" y="${y-42}" width="16" height="42" fill="#C9D3E0"/><path d="M${x-8} ${y-42}a8 8 0 0 1 16 0z" fill="${c}"/><path d="M${x-8} ${y-30}h16m-16 12h16" stroke="#8E9AAF" stroke-width="1.2"/>`,
+ tractor:(x,y,c)=>`<rect x="${x-12}" y="${y-15}" width="15" height="9" rx="2" fill="${c}"/><rect x="${x}" y="${y-24}" width="11" height="14" rx="2" fill="${c}"/><rect x="${x+2}" y="${y-22}" width="7" height="6" fill="#CFEFFF"/><circle cx="${x+6}" cy="${y-6}" r="6.5" fill="#1B2B4B"/><circle cx="${x+6}" cy="${y-6}" r="2.5" fill="#F2C14E"/><circle cx="${x-8}" cy="${y-4}" r="4" fill="#1B2B4B"/><circle cx="${x-8}" cy="${y-4}" r="1.5" fill="#F2C14E"/>`,
+ mill:(x,y,c)=>{let s=`<polygon points="${x-7},${y} ${x-3},${y-36} ${x+3},${y-36} ${x+7},${y}" fill="#FFF3D6" stroke="#C9B48A" stroke-width="1"/>`;for(let k=0;k<4;k++){const a=k*Math.PI/2+.5;s+=`<path d="M${x} ${y-36}l${(Math.cos(a)*17).toFixed(1)} ${(Math.sin(a)*17).toFixed(1)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`}return s+`<circle cx="${x}" cy="${y-36}" r="2.5" fill="#1B2B4B"/>`},
+ /* sea */
+ shell:(x,y,c)=>`<path d="M${x-9} ${y}a9 9 0 0 1 18 0z" fill="${c}"/><path d="M${x} ${y}v-9M${x} ${y}l-5-7M${x} ${y}l5-7" stroke="#fff" stroke-width="1" opacity=".7"/>`,
+ coral:(x,y,c)=>`<g fill="${c}"><rect x="${x-2.5}" y="${y-24}" width="5" height="24" rx="2.5"/><rect x="${x-10}" y="${y-16}" width="5" height="12" rx="2.5"/><rect x="${x+5}" y="${y-19}" width="5" height="14" rx="2.5"/><rect x="${x-10}" y="${y-8}" width="20" height="5" rx="2.5"/><circle cx="${x}" cy="${y-25}" r="3.5"/><circle cx="${x-7.5}" cy="${y-17}" r="3.3"/><circle cx="${x+7.5}" cy="${y-20}" r="3.3"/></g>`,
+ star:(x,y)=>{let pts='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?4:9.5;pts+=`${(x+Math.cos(a)*r).toFixed(1)},${(y-8+Math.sin(a)*r).toFixed(1)} `}return `<polygon points="${pts}" fill="#FF8A4C" stroke="#D9601F" stroke-width="1"/>`},
+ fish:(x,y,c,c2,i)=>{const Y=y-30-(i%3)*9;return `<polygon points="${x-8},${Y} ${x-15},${Y-5} ${x-15},${Y+5}" fill="${c2}"/><ellipse cx="${x}" cy="${Y}" rx="10" ry="5.5" fill="${c}"/><circle cx="${x+5}" cy="${Y-1.5}" r="1.6" fill="#fff"/><circle cx="${x+5.4}" cy="${Y-1.5}" r=".8" fill="#1B2B4B"/>`},
+ crab:(x,y)=>`<path d="M${x-7} ${y-3}l-5 3m5-5l-6-1M${x+7} ${y-3}l5 3m-5-5l6-1" stroke="#C92A31" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="${x}" cy="${y-6}" rx="8.5" ry="5.5" fill="#F0484E"/><circle cx="${x-10}" cy="${y-13}" r="3" fill="#F0484E"/><circle cx="${x+10}" cy="${y-13}" r="3" fill="#F0484E"/><circle cx="${x-3}" cy="${y-12}" r="1.6" fill="#fff"/><circle cx="${x+3}" cy="${y-12}" r="1.6" fill="#fff"/><circle cx="${x-3}" cy="${y-12}" r=".7" fill="#1B2B4B"/><circle cx="${x+3}" cy="${y-12}" r=".7" fill="#1B2B4B"/>`,
+ weed:(x,y,c,c2,i)=>{const g=i%2?14:11;return `<path d="M${x-4} ${y}q-7 -${g} 0 -${g*2}t0 -${g*2}" stroke="#2FA866" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M${x+5} ${y}q7 -9 0 -18t0 -18" stroke="#49C984" stroke-width="4" fill="none" stroke-linecap="round"/>`},
+ chest:(x,y)=>`<rect x="${x-11}" y="${y-11}" width="22" height="11" fill="#8B5A2B"/><path d="M${x-11} ${y-11}a11 8 0 0 1 22 0z" fill="#A46A32"/><rect x="${x-2}" y="${y-19}" width="4" height="19" fill="#FFC233"/><rect x="${x-11}" y="${y-12}" width="22" height="2" fill="#FFC233"/>`,
+ jelly:(x,y,c,c2,i)=>{const Y=y-66-(i%2)*14;return `<path d="M${x-6} ${Y}q-3 6 0 12m6-12q3 6 0 12m6-12q-3 6 0 12" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/><path d="M${x-10} ${Y}a10 10 0 0 1 20 0z" fill="${c}" opacity=".9"/><circle cx="${x-3}" cy="${Y-4}" r="1.2" fill="#fff"/><circle cx="${x+3}" cy="${Y-4}" r="1.2" fill="#fff"/>`},
+ turtle:(x,y)=>{const Y=y-32;return `<ellipse cx="${x-8}" cy="${Y+5}" rx="4" ry="2.2" fill="#6FCF97"/><ellipse cx="${x+6}" cy="${Y+5}" rx="4" ry="2.2" fill="#6FCF97"/><circle cx="${x+12}" cy="${Y-1}" r="3.6" fill="#6FCF97"/><circle cx="${x+13.2}" cy="${Y-1.8}" r=".8" fill="#1B2B4B"/><path d="M${x-11} ${Y+3}a11 9 0 0 1 22 0z" fill="#2FA866"/><path d="M${x-5} ${Y+3}l2-7h6l2 7" stroke="#1F7A4A" stroke-width="1" fill="none"/>`},
+ srock:(x,y)=>`<polygon points="${x-13},${y} ${x-9},${y-10} ${x-1},${y-15} ${x+8},${y-11} ${x+13},${y}" fill="#7C8AA5"/><polygon points="${x-1},${y-15} ${x+8},${y-11} ${x+3},${y-6}" fill="#98A5BD"/>`,
+ sub:(x,y)=>{const Y=y-62;return `<rect x="${x-5}" y="${Y-14}" width="9" height="8" rx="2" fill="#D49500"/><path d="M${x} ${Y-14}v-5h4" stroke="#D49500" stroke-width="2" fill="none"/><rect x="${x-16}" y="${Y-8}" width="32" height="16" rx="8" fill="#FFC233"/><circle cx="${x-7}" cy="${Y}" r="3" fill="#CFEFFF" stroke="#D49500" stroke-width="1"/><circle cx="${x+2}" cy="${Y}" r="3" fill="#CFEFFF" stroke="#D49500" stroke-width="1"/><path d="M${x-16} ${Y}h-3m0-5v10" stroke="#D49500" stroke-width="2"/>`},
+ /* space */
+ flag:(x,y,c)=>`<path d="M${x-5} ${y}v-26" stroke="#E6ECF5" stroke-width="1.8"/><rect x="${x-5}" y="${y-26}" width="14" height="9" fill="${c}"/><circle cx="${x+2}" cy="${y-21.5}" r="2" fill="#fff"/>`,
+ mrock:(x,y)=>`<polygon points="${x-11},${y} ${x-8},${y-8} ${x},${y-12} ${x+9},${y-7} ${x+11},${y}" fill="#6B7186"/><ellipse cx="${x+1}" cy="${y-6}" rx="3" ry="1.6" fill="#555B70"/>`,
+ astro:(x,y,c)=>`<rect x="${x-9}" y="${y-15}" width="5" height="9" rx="2" fill="${c}"/><path d="M${x-3} ${y-5}v4m6-4v4" stroke="#F4F6FA" stroke-width="3.4" stroke-linecap="round"/><rect x="${x-6}" y="${y-16}" width="12" height="12" rx="4" fill="#F4F6FA"/><circle cx="${x}" cy="${y-21}" r="6.5" fill="#F4F6FA"/><rect x="${x-4}" y="${y-24}" width="8" height="5.5" rx="2.5" fill="#1B2B4B"/><circle cx="${x+1.5}" cy="${y-22}" r="1" fill="#8FD8FF"/>`,
+ dome:(x,y,c)=>`<path d="M${x-14} ${y-3}a14 14 0 0 1 28 0z" fill="${c}" opacity=".92"/><path d="M${x-9} ${y-8}a10 10 0 0 1 8-7" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/><rect x="${x-15}" y="${y-4}" width="30" height="4" rx="1.5" fill="#E6ECF5"/><rect x="${x-3}" y="${y-11}" width="6" height="8" rx="2" fill="#1B2B4B" opacity=".7"/>`,
+ rover:(x,y,c)=>`<path d="M${x+6} ${y-12}v-9" stroke="#E6ECF5" stroke-width="1.4"/><circle cx="${x+6}" cy="${y-22}" r="2.6" fill="#E6ECF5"/><rect x="${x-12}" y="${y-13}" width="24" height="7" rx="2" fill="${c}"/><rect x="${x-8}" y="${y-16}" width="9" height="3" fill="#2B4C9B"/><circle cx="${x-8}" cy="${y-3.5}" r="3.5" fill="#1B2B4B"/><circle cx="${x}" cy="${y-3.5}" r="3.5" fill="#1B2B4B"/><circle cx="${x+8}" cy="${y-3.5}" r="3.5" fill="#1B2B4B"/>`,
+ panel:(x,y)=>`<path d="M${x} ${y}v-9" stroke="#E6ECF5" stroke-width="2"/><polygon points="${x-13},${y-9} ${x+9},${y-17} ${x+13},${y-13} ${x-9},${y-5}" fill="#2B4C9B" stroke="#8FD8FF" stroke-width="1"/><path d="M${x-2} ${y-13}l4 4M${x-7.5} ${y-11}l4 4M${x+3.5} ${y-15}l4 4" stroke="#8FD8FF" stroke-width=".8"/>`,
+ dish:(x,y,c)=>`<polygon points="${x-5},${y} ${x},${y-12} ${x+5},${y}" fill="#B9C4D6"/><ellipse cx="${x}" cy="${y-16}" rx="12" ry="5" fill="#E6ECF5" transform="rotate(-28 ${x} ${y-16})"/><path d="M${x} ${y-16}l6-10" stroke="${c}" stroke-width="1.6"/><circle cx="${x+6}" cy="${y-26}" r="2" fill="${c}"/>`,
+ rocket:(x,y,c)=>`<polygon points="${x-7},${y-12} ${x-13},${y} ${x-7},${y-2}" fill="${c}"/><polygon points="${x+7},${y-12} ${x+13},${y} ${x+7},${y-2}" fill="${c}"/><path d="M${x-7} ${y-2}V${y-40}Q${x} ${y-60} ${x+7} ${y-40}V${y-2}Z" fill="#F4F6FA"/><path d="M${x-7} ${y-40}Q${x} ${y-60} ${x+7} ${y-40}Z" fill="${c}"/><circle cx="${x}" cy="${y-28}" r="3.6" fill="#8FD8FF" stroke="#1B2B4B" stroke-width="1"/><rect x="${x-7}" y="${y-14}" width="14" height="3" fill="${c}"/>`,
+ module:(x,y,c)=>`<path d="M${x-9} ${y-3}v3m18-3v3" stroke="#B9C4D6" stroke-width="2"/><rect x="${x-15}" y="${y-18}" width="30" height="15" rx="7.5" fill="#E6ECF5"/><rect x="${x-13}" y="${y-8}" width="26" height="2.5" fill="${c}"/><circle cx="${x-7}" cy="${y-12.5}" r="2.4" fill="#8FD8FF"/><circle cx="${x+7}" cy="${y-12.5}" r="2.4" fill="#8FD8FF"/><circle cx="${x}" cy="${y-12.5}" r="2.4" fill="#8FD8FF"/>`,
+ mast:(x,y)=>`<path d="M${x-6} ${y}L${x} ${y-50}L${x+6} ${y}M${x-4.5} ${y-12}h9M${x-3} ${y-25}h6M${x-1.5} ${y-38}h3" stroke="#E6ECF5" stroke-width="1.5" fill="none"/><circle cx="${x}" cy="${y-52}" r="2.4" fill="#FF4D5E"/>`,
+ ufo:(x,y,c,c2,i)=>{const Y=y-72-(i%2)*14;return `<path d="M${x-8} ${Y-1}a8 8 0 0 1 16 0z" fill="${c}" opacity=".9"/><ellipse cx="${x}" cy="${Y}" rx="15" ry="4.5" fill="#B9C4D6"/><circle cx="${x-8}" cy="${Y}" r="1.4" fill="#FFE27A"/><circle cx="${x}" cy="${Y+1}" r="1.4" fill="#FFE27A"/><circle cx="${x+8}" cy="${Y}" r="1.4" fill="#FFE27A"/>`}
+};
+function backdrop(w){
+  if(w==='sea'){let s=`<defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FC3E0"/><stop offset="1" stop-color="#0E4D8C"/></linearGradient></defs><rect width="360" height="290" fill="url(#seaG)"/>
+    <g fill="#fff" opacity=".09"><polygon points="60,0 110,0 60,180 20,180"/><polygon points="200,0 235,0 250,180 210,180"/><polygon points="300,0 330,0 360,150 330,180"/></g>`;
+    for(let k=0;k<9;k++)s+=`<circle cx="${(k*83+30)%360}" cy="${(k*47+18)%150}" r="${1.5+k%3}" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/>`;
+    return s+`<path d="M0 182Q90 168 180 178T360 176V290H0Z" fill="#F1D9A0"/><ellipse cx="80" cy="250" rx="60" ry="5" fill="#E3C583"/><ellipse cx="270" cy="205" rx="70" ry="5" fill="#E3C583"/><ellipse cx="230" cy="262" rx="50" ry="4" fill="#E3C583"/>`}
+  if(w==='space'){let s=`<rect width="360" height="290" fill="#0B1026"/>`;
+    for(let k=0;k<46;k++)s+=`<circle cx="${(k*89+13)%360}" cy="${(k*53+7)%168}" r="${k%4?0.8:1.5}" fill="#fff" opacity="${k%3?0.6:1}"/>`;
+    return s+`<circle cx="302" cy="42" r="18" fill="#FF8A4C"/><ellipse cx="302" cy="42" rx="29" ry="6" fill="none" stroke="#FFD9A0" stroke-width="2.5" transform="rotate(-18 302 42)"/><circle cx="58" cy="34" r="10" fill="#4AA8FF"/><path d="M52 30q5-4 9 0t3 7q-6 3-10-1z" fill="#49C984"/>
+    <path d="M0 184Q120 166 220 178T360 174V290H0Z" fill="#8E94A6"/><g fill="#7A8094"><ellipse cx="60" cy="205" rx="22" ry="5"/><ellipse cx="250" cy="250" rx="28" ry="6"/><ellipse cx="150" cy="282" rx="24" ry="5"/><ellipse cx="320" cy="200" rx="16" ry="4"/></g>`}
+  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+  <rect width="360" height="290" fill="url(#sky)"/><circle cx="310" cy="38" r="17" fill="var(--orb)"/>
+  <g fill="var(--cloud)"><ellipse cx="70" cy="42" rx="26" ry="9"/><ellipse cx="88" cy="35" rx="16" ry="9"/><ellipse cx="215" cy="64" rx="22" ry="7"/></g>
+  <ellipse cx="90" cy="186" rx="150" ry="46" fill="var(--hill)"/><ellipse cx="300" cy="190" rx="130" ry="40" fill="var(--hill)"/><rect y="176" width="360" height="114" fill="var(--grass)"/>`;
+  return s+(w==='farm'?`<rect y="237" width="360" height="11" fill="#C9A46A"/><path d="M0 240H360M0 245H360" stroke="#A9864F" stroke-width="1" stroke-dasharray="14 10" opacity=".6"/>`
+    :`<rect y="236" width="360" height="14" fill="var(--road)"/><path d="M0 243H360" stroke="#fff" stroke-width="1.5" stroke-dasharray="10 9" opacity=".7"/>`);
+}
+function worldScene(w,coins,seen){
+  if(w==='lt')return ltScene(coins,seen);
+  const plan=planOf(w),built=plan.filter(p=>coins>=p.at),next=plan[built.length];
+  let s=backdrop(w);
+  for(const r of ['b','m','f']){
+    for(const p of built.filter(p=>p.row===r))s+=`<g class="${p.i>=seen?'new':''}" style="animation-delay:${(Math.min(Math.max(0,p.i-seen),12)*0.12).toFixed(2)}s">${DRAW[p.type](18+36*p.col,BASE[r],WALL[p.i%WALL.length],WALL[(p.i+2)%WALL.length],p.i)}</g>`;
+    if(next&&next.row===r){const x=18+36*next.col,y=BASE[r];s+=`<rect class="ghostslot" x="${x-14}" y="${y-30}" width="28" height="30" rx="5"/><text x="${x}" y="${y-9}" font-size="15" text-anchor="middle">?</text>`}
+  }
+  if(!built.length)s+=`<text x="180" y="150" font-size="15" text-anchor="middle">Čia išaugs tavo ${WORLDS[w].n.toLowerCase()}</text>`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 290');svg.setAttribute('class','scene');svg.setAttribute('role','img');
+  if(WORLDS[w].gh)svg.style.setProperty('--gh',WORLDS[w].gh);
+  svg.setAttribute('aria-label',`${WORLDS[w].n}: atsirado ${built.length} iš ${plan.length}`);svg.innerHTML=s;return svg;
+}
+
+/* ---------- AI helper: Claude inside the artifact, or the Apps Script backend ---------- */
+let samplePromise=null;
+const getSample=()=>samplePromise||(samplePromise=(inClaude()?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null));
+async function askAI(messages,img,onText){
+  const s=await getSample();
+  if(s){
+    const opts={cache:false};
+    if(onText)opts.onText=o=>onText(o.text);
+    if(img){const lim=await s.limits().catch(()=>null);if(!lim||!lim.images)throw {code:'no_images'};opts.images=[img.blob]}
+    return (await s(messages,opts)).text;
+  }
+  if(hasBackend()){const r=await api({action:'ai',messages,image:img?img.b64:null});if(!r||r.error)throw {code:'gas',message:String(r&&r.error)};return r.text}
+  throw {code:'unavailable'};
+}
+const aiError=e=>{const c=e&&e.code;
+  if(c==='unavailable'||c==='not_granted')return 'Robotukas čia nepasiekiamas.';
+  if(c==='rate_limited')return 'Robotukas pavargo. Pabandyk po minutės.';
+  if(c==='no_images')return 'Šioje aplinkoje robotukas negali matyti nuotraukų.';
+  if(c==='gas'&&/NO_KEY/.test(e.message))return 'Serveryje dar neįrašytas API raktas.';
+  if(c==='gas'&&/BAD_KEY/.test(e.message))return 'Serveryje įrašytas netinkamas API raktas.';
+  if(c==='gas'&&/RATE_LIMIT|BUSY/.test(e.message))return 'Robotukas pavargo. Pabandyk po minutės.';
+  if(c==='gas'&&/REFUSAL/.test(e.message))return 'Į šį klausimą robotukas negali atsakyti. Paklausk ko nors apie mokslus.';
+  return 'Nepavyko gauti atsakymo. Pabandyk dar kartą.'};
+const sysPrompt=()=>`Tu esi MokiKnow robotukas – kantrus mokymosi pagalbininkas ${S.grade} klasės mokiniui Lietuvoje (matematika, lietuvių ir anglų kalbos, istorija, gamta). Atsakyk lietuviškai, trumpai (iki 6 sakinių), paprastais žodžiais, su vienu pavyzdžiu iš kasdienio gyvenimo. Nerašyk formulių LaTeX formatu ir nenaudok Markdown. Jei klausimas ne apie mokymąsi, mandagiai grąžink prie mokymosi.`;
+
+/* ---------- actions ---------- */
+function go(s){screen=s;logoutArmed=false;if(timerId){clearInterval(timerId);timerId=null}if(s!=='quiz')quiz=null;if(s==='board')loadBoard();render()}
+function uniqueQs(n,tid){const out=[],seen=new Set();for(let k=0;out.length<n&&k<n*12;k++){const q=tid?gen(tid,S.grade):genMixed(S.grade);if(!seen.has(q.q)||k>=n*10){seen.add(q.q);out.push(q)}}return out}
+function startQuiz(mode,tid,list){
+  quiz={mode,tid,i:0,ok:0,earned:0,picked:null,retried:false,show:false,b0:builtCount(S.coins),
+    list:list||uniqueQs(mode==='game'?1:10,tid)};
+  screen='quiz';
+  if(mode==='game'){quiz.end=Date.now()+60000;timerId=setInterval(tick,250)}
+  render();
+}
+function finish(){if(timerId){clearInterval(timerId);timerId=null}quiz.finished=true;save();syncNow();render()}
+function tick(){if(!quiz)return;const left=Math.max(0,Math.ceil((quiz.end-Date.now())/1000));const el=document.getElementById('timer');if(el)el.textContent=left;if(left<=0)finish()}
+function reward(n){
+  S.coins+=n;quiz.earned+=n;const d=today();
+  if(!S.tod||S.tod.d!==d)S.tod={d,n:0};S.tod.n++;
+  if(S.last!==d){S.streak=S.last===yday()?S.streak+1:1;S.last=d;S.best=Math.max(S.best,S.streak);S.days=(S.days||[]).concat(d).slice(-40)}
+}
+function answer(opt){
+  const q=quiz.list[quiz.i];if(quiz.picked!=null)return;
+  const good=opt===q.a;quiz.picked=opt;
+  if(!quiz.retried){S.total++;if(good){S.right++;quiz.ok++}
+    const tp=q.tid&&TOPICS.find(x=>x.id===q.tid),sj=tp?(tp.s||'math'):null;
+    if(sj&&SUBJ[sj]){S.stat=S.stat||{};const st=S.stat[sj]||(S.stat[sj]={r:0,t:0});st.t++;if(good)st.r++}}
+  if(good){
+    if(!quiz.retried)reward(quiz.mode==='mist'?3:1);
+    if(quiz.mode==='mist')S.mist=S.mist.filter(m=>m.q!==q.q);
+  }else if(quiz.mode!=='mist'&&!S.mist.some(m=>m.q===q.q)){S.mist.unshift({t:q.t,q:q.q,a:q.a,opts:q.opts,expl:q.expl});S.mist=S.mist.slice(0,60)}
+  save();
+  if(quiz.mode==='game'){render();setTimeout(()=>{if(quiz&&!quiz.finished){quiz.list.push(quiz.tid?gen(quiz.tid,S.grade):genMixed(S.grade));quiz.i++;quiz.picked=null;render()}},350)}
+  else render();
+}
+function next(){quiz.i++;quiz.picked=null;quiz.retried=false;quiz.show=false;if(quiz.i>=quiz.list.length)finish();else render()}
+function retry(){quiz.picked=null;quiz.retried=true;quiz.show=false;render()}
+
+/* ---------- account ---------- */
+const ERR={NAME_TAKEN:'Toks slapyvardis jau užimtas. Pasirink kitą arba prisijunk.',BAD_LOGIN:'Neteisingas slapyvardis arba PIN.',BAD_NAME:'Slapyvardis turi būti 3–16 simbolių, be specialių ženklų.',BAD_PIN:'PIN – lygiai 4 skaitmenys.',LOCKED:'Per daug bandymų. Pabandyk po 10 minučių.'};
+async function doAuth(kind){
+  const msg=document.getElementById('authmsg'),say=t=>{msg.textContent=t;msg.hidden=!t};
+  let n=document.getElementById('name').value.trim().replace(/\s+/g,' ');
+  if(kind==='guest'&&!n)n='Svečias';
+  if(n.length<3||n.length>16||/[<>"'&=+@]/.test(n))return say(ERR.BAD_NAME);
+  if(kind==='guest'||!hasBackend()){S.user={name:n,guest:true};save();return go('home')}
+  const pin=document.getElementById('pin').value;if(!/^\d{4}$/.test(pin))return say(ERR.BAD_PIN);
+  say('Jungiamasi…');
+  try{
+    const r=await api({action:kind,name:n,pin,state:pubState()});
+    if(!r||r.error)return say(ERR[r&&r.error]||'Nepavyko. Pabandyk dar kartą.');
+    S.user={name:r.name,token:r.token};applyServer(r.state);if(r.ai!=null)S.aiOk=!!r.ai;save();go('home');syncNow();
+  }catch(e){say('Nėra ryšio su serveriu. Pabandyk vėliau arba žaisk be paskyros.')}
+}
+function logout(){
+  if(!logoutArmed){logoutArmed=true;return render()}
+  const done=()=>{S=fresh();save();chat=[];board.rows=null;go('auth')};
+  syncNow().then(done,done);
+}
+function loadBoard(){
+  if(!hasBackend()){board.state='local';return}
+  board.state=board.rows?'ok':'loading';
+  syncNow().then(()=>api({action:'board'})).then(r=>{if(r&&r.rows){board.rows=r.rows;board.state='ok';if(r.ai!=null)S.aiOk=!!r.ai}else board.state='err'},()=>{board.state=board.rows?'ok':'err'}).then(()=>{if(screen==='board')render()});
+}
+
+/* ---------- views ---------- */
+const TABS=[['home','Pradžia','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['topics','Temos','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['mist','Klaidos','M12 7V3L7 7l5 4V7a5 5 0 1 1-5 5'],['grow','Pasaulis','M3 21V10l6-3v14M9 21V4l6 3v14M15 21v-8l6 2v6M2 21h20'],['board','Lyderiai','M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8'],['bot','Robotas','M4 5h16v11H9l-5 4z']];
+function renderTabs(){
+  const nav=document.getElementById('tabs');nav.hidden=screen==='quiz'||screen==='auth';
+  nav.replaceChildren(...TABS.filter(t=>t[0]!=='bot'||aiOn()).map(([id,n,d])=>{
+    const b=h('button',{'aria-current':(screen===id||(id==='home'&&screen==='photo'))?'page':null,on:{click:()=>go(id)}});
+    b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;b.append(n);return b}));
+}
+const ROBOT='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="24" width="8" height="18" rx="4" fill="var(--violet)"/><rect x="52" y="24" width="8" height="18" rx="4" fill="var(--violet)"/><rect x="10" y="10" width="44" height="42" rx="12" fill="var(--teal)" stroke="var(--teal-d)" stroke-width="3"/><rect x="17" y="18" width="30" height="22" rx="8" fill="var(--card)"/><circle cx="26" cy="28" r="3.5" fill="var(--ink)"/><circle cx="38" cy="28" r="3.5" fill="var(--ink)"/><path d="M26 34q6 5 12 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect x="22" y="44" width="20" height="4" rx="2" fill="var(--teal-d)"/></svg>';
+const robot=()=>{const d=h('span');d.innerHTML=ROBOT;return d.firstChild};
+
+function vAuth(){
+  const be=hasBackend();
+  return [h('section',{cls:'hero'},robot(),h('div',{cls:'stack grow'},h('h1',null,'Sveikas atvykęs!'),h('p',{cls:'muted'},be?'Susikurk paskyrą: tavo taškai išliks, o vardas atsiras lyderių lentelėje.':'Įrašyk slapyvardį ir pradėk rinkti taškus.'))),
+    h('form',{cls:'card stack',on:{submit:e=>{e.preventDefault();doAuth(be?'login':'guest')}}},
+      h('label',{cls:'field'},'Slapyvardis',h('input',{id:'name',type:'text',maxlength:'16',autocomplete:'username',autocapitalize:'words',placeholder:'pvz. Greitasis Liūtas'})),
+      be?h('label',{cls:'field'},'PIN (4 skaitmenys)',h('input',{id:'pin',type:'password',inputmode:'numeric',maxlength:'4',autocomplete:'current-password',placeholder:'••••'})):null,
+      h('p',{cls:'muted',style:'font-size:.85rem'},'Naudok slapyvardį, o ne tikrą vardą ir pavardę. '+(be?'PIN niekam nesakyk.':'')),
+      h('div',{cls:'fb oops',id:'authmsg',role:'alert',hidden:true}),
+      be?h('div',{cls:'row'},h('button',{cls:'btn grow',type:'button',on:{click:()=>doAuth('register')}},'Sukurti paskyrą'),h('button',{cls:'btn violet grow',type:'submit'},'Prisijungti')):h('button',{cls:'btn',type:'submit'},'Pradėti'),
+      be?h('button',{cls:'btn ghost small',type:'button',on:{click:()=>doAuth('guest')}},'Žaisti be paskyros'):null),
+    be?null:h('p',{cls:'note'},'Paskyros su PIN ir bendra lyderių lentelė įsijungia, kai programėlė prijungta prie serverio. Kol kas taškai saugomi tik šiame įrenginyje.')];
+}
+const subjPicker=()=>h('section',{cls:'stack'},h('div',{cls:'label'},'Dalykas'),h('div',{cls:'chips'},Object.keys(SUBJ).map(k=>h('button',{'aria-pressed':String(curSubj()===k),on:{click:()=>{S.subj=k;openTopic=null;save();render()}}},SUBJ[k]))));
+function streakCard(){
+  const st=curStreak(),n=todayN(),now=new Date(),dow=(now.getDay()+6)%7,days=S.days||[];
+  return h('section',{cls:'card streak'},
+    h('div',{cls:'row'},h('div',{cls:'big-n'},'🔥 '+st),h('div',{cls:'grow'},h('b',null,st===1?'diena iš eilės':'dienos iš eilės'),h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},S.last===today()?'Šiandien serija pratęsta. Rekordas: '+S.best:st?'Išspręsk bent vieną užduotį, kad serija nenutrūktų.':'Pradėk seriją šiandien. Rekordas: '+S.best))),
+    h('div',{cls:'week'},['Pr','An','Tr','Kt','Pn','Št','Sk'].map((l,i)=>{const d=dstr(now.getTime()+(i-dow)*864e5),on=days.includes(d);return h('span',null,h('i',{cls:(on?'on ':'')+(i===dow?'now':'')},on?'🔥':''),l)})),
+    h('div',{cls:'row'},h('div',{cls:'bar','aria-label':'Dienos tikslas'},h('i',{style:`width:${Math.min(100,100*n/GOAL)}%`})),h('b',{style:'font-variant-numeric:tabular-nums'},`${Math.min(n,GOAL)} / ${GOAL}`)),
+    h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},n>=GOAL?'Dienos tikslas pasiektas!':'Dienos tikslas: 10 teisingų atsakymų'));
+}
+function vHome(){
+  const acc=S.total?Math.round(100*S.right/S.total):0,nx=planOf(curWorld())[builtCount(S.coins)];
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
+  return [
+    h('section',{cls:'hero'},robot(),h('div',{cls:'stack grow'},h('h1',null,`Labas, ${S.user?S.user.name:'drauge'}!`),h('p',{cls:'muted'},nx?(curWorld()==='lt'?`Dar ${nx.at-S.coins} tšk. – ir atrasi naują Lietuvos vietą.`:`Dar ${nx.at-S.coins} tšk. – ir tavo pasaulyje atsiras ${NAMES[nx.type]}.`):'Tavo pasaulis užaugo iki galo!'))),
+    standalone()&&ios&&!S.hintOff?h('div',{cls:'note row'},h('span',{cls:'grow'},'Įdiek į telefoną: Safari apačioje paspausk „Bendrinti“ ir pasirink „Add to Home Screen“.'),h('button',{cls:'x','aria-label':'Slėpti',on:{click:()=>{S.hintOff=true;save();render()}}},'✕')):null,
+    streakCard(),
+    subjPicker(),
+    h('button',{cls:'btn big',on:{click:()=>startQuiz('quiz',null)}},h('span',{cls:'glyph'},'▶'),h('span',null,'Greita treniruotė',h('small',null,`${SUBJ[curSubj()]}: 10 užduočių, ${S.grade} klasė`))),
+    h('div',{cls:'row'},
+      h('button',{cls:'btn big sun grow',on:{click:()=>go('topics')}},h('span',null,'Temos',h('small',null,topicsFor(S.grade).length+' temos'))),
+      aiOn()?h('button',{cls:'btn big pink grow',on:{click:()=>go('photo')}},h('span',null,'Nufotografuoti',h('small',null,'užduotys iš lapo')))
+            :h('button',{cls:'btn big pink grow',on:{click:()=>go('grow')}},h('span',null,'Mano pasaulis',h('small',null,`${WORLDS[curWorld()].n} · ${builtCount(S.coins)} / ${AT.length}`)))),
+    h('section',{cls:'stack'},h('div',{cls:'label'},'Mano klasė'),
+      h('div',{cls:'grades'},[1,2,3,4,5,6,7,8].map(g=>h('button',{'aria-pressed':String(S.grade===g),'aria-label':g+' klasė',on:{click:()=>{S.grade=g;save();syncNow();render()}}},g)))),
+    h('section',{cls:'stats'},h('div',null,h('b',null,S.coins),h('span',null,'taškai')),h('div',null,h('b',null,acc+' %'),h('span',null,'teisingų')),h('div',null,h('b',null,S.mist.length),h('span',null,'klaidos laukia'))),
+    standalone()&&location.protocol==='https:'?h('button',{cls:'btn ghost small',on:{click:e=>shareApp(e.currentTarget)}},'Pasidalinti su draugais'):null
+  ];
+}
+function vTopics(){
+  const cnt=id=>S.mist.filter(m=>m.t===id).length;
+  return [h('h1',null,'Temos'),subjPicker(),h('p',{cls:'muted'},`${SUBJ[curSubj()]}, ${S.grade} klasė. Pasirink temą, tada – klausimus, žaidimą arba taisykles.`),
+    ...topicsFor(S.grade).map(t=>{
+      const open=openTopic===t.id,c=cnt(t.id);
+      return h('div',{cls:'stack'},
+        h('button',{cls:'topic','aria-expanded':String(open),style:`--c:var(--${t.col||'teal'});--t:var(--on-${t.col||'teal'})`,on:{click:()=>{openTopic=open?null:t.id;render()}}},
+          h('span',{cls:'glyph'},t.ic),h('span',{cls:'grow'},h('b',null,t.n),h('span',null,'Klausimai · Žaidimas · Taisyklės')),c?h('span',{cls:'badge'},c+' kl.'):null),
+        open&&h('div',{cls:'card stack'},
+          h('div',{cls:'modes'},h('button',{cls:'btn small',on:{click:()=>startQuiz('quiz',t.id)}},'Klausimai'),h('button',{cls:'btn small pink',on:{click:()=>startQuiz('game',t.id)}},'Žaidimas'),h('button',{cls:'btn small ghost',on:{click:e=>{const r=e.currentTarget.closest('.card').querySelector('.rule');r.hidden=!r.hidden}}},'Taisyklės')),
+          h('p',{cls:'rule',hidden:true},t.rule),
+          h('p',{cls:'muted'},'Klausimai: 10 užduočių su paaiškinimais. Žaidimas: kiek spėsi per 60 sekundžių.')));
+    })];
+}
+function vQuiz(){
+  const q=quiz.list[quiz.i];
+  if(quiz.finished){
+    const n=quiz.mode==='game'?quiz.i+(quiz.picked!=null?1:0):quiz.list.length, great=quiz.ok>=n*0.7, nb=builtCount(S.coins)-quiz.b0;
+    return [h('section',{cls:'done'},robot(),h('h1',null,great?'Šauniai padirbėjai!':'Gera pradžia, pabandyk dar!'),
+      h('div',{cls:'score'},quiz.mode==='game'?quiz.ok:`${quiz.ok} / ${n}`),h('p',{cls:'muted'},quiz.mode==='game'?'teisingi atsakymai per 60 sekundžių':'teisingi atsakymai'),
+      h('div',{cls:'row wrap',style:'justify-content:center'},h('div',{cls:'pill'},h('span',{cls:'coin'}),'+'+quiz.earned+' taškų'),h('div',{cls:'pill'},h('span',{cls:'flame'},'🔥'),curStreak()+' d. serija')),
+      nb>0?h('button',{cls:'btn sun',on:{click:()=>go('grow')}},curWorld()==='lt'?(nb===1?'Žemėlapyje atrasta nauja vieta! Pažiūrėti':`Žemėlapyje atrasta naujų vietų: ${nb}. Pažiūrėti`):nb===1?'Tavo pasaulyje atsirado naujas objektas! Pažiūrėti':`Tavo pasaulyje atsirado naujų objektų: ${nb}. Pažiūrėti`):null,
+      h('div',{cls:'row wrap',style:'justify-content:center'},
+        quiz.mode!=='mist'&&quiz.mode!=='photo'?h('button',{cls:'btn',on:{click:()=>startQuiz(quiz.mode,quiz.tid)}},'Pakartoti užduotis'):null,
+        h('button',{cls:'btn ghost',on:{click:()=>go('home')}},'Grįžti į pradinį ekraną')))];
+  }
+  const done=quiz.picked!=null, good=quiz.picked===q.a, long=q.q.length>34, texty=q.opts.some(o=>o.length>7);
+  const out=[h('div',{cls:'qhead'},h('button',{cls:'x','aria-label':'Uždaryti',on:{click:()=>{syncNow();go(quiz.mode==='mist'?'mist':'home')}}},'✕'),
+    quiz.mode==='game'?h('div',{cls:'grow label'},'Teisingai: '+quiz.ok):h('div',{cls:'bar','aria-label':`Klausimas ${quiz.i+1} iš ${quiz.list.length}`},h('i',{style:`width:${100*(quiz.i+(done?1:0))/quiz.list.length}%`})),
+    quiz.mode==='game'?h('div',{cls:'timer',id:'timer'},Math.max(0,Math.ceil((quiz.end-Date.now())/1000))):h('span',{cls:'label'},`${quiz.i+1} / ${quiz.list.length}`)),
+    h('div',{cls:'question'+(long?' long':'')},q.q),
+    h('div',{cls:'opts'+(texty?' texty':'')},q.opts.map((o,i)=>h('button',{cls:'btn '+['','pink','sun','violet'][i]+(done&&o===q.a&&(good||quiz.show)?' right':'')+(done&&o===quiz.picked&&!good?' wrong':''),disabled:done,on:{click:()=>answer(o)}},o)))];
+  if(done&&quiz.mode!=='game'){
+    out.push(h('section',{cls:'fb '+(good?'good':'oops'),role:'status'},
+      h('h2',null,good?'Į klausimą atsakei teisingai!':'Uoj.. Padarei klaidą!'),
+      quiz.show?h('p',null,q.expl||('Teisingas atsakymas: '+q.a)):null,
+      h('div',{cls:'row wrap'},
+        !quiz.show?h('button',{cls:'btn small ghost',on:{click:()=>{quiz.show=true;render()}}},good?'Paaiškink mano atsakymą':'Paaiškinti mano klaidą'):aiOn()?h('button',{cls:'btn small ghost',on:{click:()=>{const t=`Paaiškink paprastai, kaip išspręsti: ${q.q} Teisingas atsakymas ${q.a}.`;go('bot');send(t)}}},'Klausk robotuko'):null,
+        !good&&!quiz.show?h('button',{cls:'btn small sun',on:{click:retry}},'Bandyti iš naujo'):null,
+        h('button',{cls:'btn small grow',on:{click:next}},quiz.i+1>=quiz.list.length?'Baigti':'Kitas klausimas'))));
+  }
+  return out;
+}
+function vMist(){
+  const groups=TOPICS.map(t=>[t,S.mist.filter(m=>m.t===t.id)]).filter(x=>x[1].length);
+  const other=S.mist.filter(m=>!TOPICS.some(t=>t.id===m.t));
+  const out=[h('h1',null,'Klaidų zona'),h('p',{cls:'muted'},'Užduotys, kuriose padarei klaidų. Atlik jas teisingai ir gauk po 3 taškus vietoj 1.')];
+  if(!S.mist.length)out.push(h('div',{cls:'card done'},h('div',{cls:'mascot'},'🎯'),h('h2',null,'Klaidų nėra'),h('p',{cls:'muted'},'Kai suklysi spręsdamas, užduotis atsiras čia, kad galėtum ją pakartoti.'),h('button',{cls:'btn',on:{click:()=>startQuiz('quiz',null)}},'Spręsti užduotis')));
+  else{
+    out.push(h('button',{cls:'btn',on:{click:()=>startQuiz('mist',null,shuffle(S.mist).slice(0,10))}},`Taisyti visas (${Math.min(10,S.mist.length)})`));
+    groups.forEach(([t,l])=>out.push(h('button',{cls:'topic',style:`--c:var(--${t.col||'teal'});--t:var(--on-${t.col||'teal'})`,on:{click:()=>startQuiz('mist',t.id,shuffle(l).slice(0,10))}},h('span',{cls:'glyph'},t.ic),h('span',{cls:'grow'},h('b',null,t.n),h('span',null,`${l.length} užd. · iki ${l.length*3} taškų`)),h('span',{cls:'badge'},l.length))));
+    if(other.length)out.push(h('button',{cls:'topic',style:'--c:var(--violet);--t:var(--on-violet)',on:{click:()=>startQuiz('mist',null,other.slice(0,10))}},h('span',{cls:'glyph'},'📷'),h('span',{cls:'grow'},h('b',null,'Iš nuotraukų'),h('span',null,other.length+' užd.')),h('span',{cls:'badge'},other.length)));
+  }
+  return out;
+}
+function vGrow(){
+  const w=curWorld(),W=WORLDS[w],plan=planOf(w),n=builtCount(S.coins),nx=plan[n],prev=n?AT[n-1]:0,seen=Math.min(S.seenBy[w]||0,n);
+  const fresh=w==='lt'&&seen<n;if(fresh){ltOpen=n-1;setTimeout(()=>{if(screen==='grow')ltBubble(n-1)},ltCalm?0:Math.min(n-seen,12)*250+1100)}
+  const scene=worldScene(w,S.coins,seen);S.seenBy[w]=n;save();
+  return [h('div',{cls:'row'},h('h1',{cls:'grow'},'Mano pasaulis'),h('span',{cls:'pill',style:'padding-left:12px'},levelName(w,S.coins))),
+    scene,
+    w==='lt'?ltStory(S.coins,fresh&&ltOpen===n-1):null,
+    w==='lt'?ltGrid(S.coins):null,
+    h('div',{cls:'stack'},h('div',{cls:'label'},'Pasirink, ką auginsi'),
+      h('div',{cls:'pick'},Object.keys(WORLDS).map(k=>h('button',{'aria-pressed':String(w===k),on:{click:()=>{S.world=k;save();render()}}},h('em',{'aria-hidden':'true'},WORLDS[k].ic),WORLDS[k].n)))),
+    h('div',{cls:'card stack'},
+      h('div',{cls:'row'},h('b',{cls:'grow'},nx?(w==='lt'?`Toliau: paslaptinga vieta (${LT_PLACES[n].where})`:`Toliau atsiras: ${NAMES[nx.type]}`):'Viskas užauginta!'),h('b',{style:'font-variant-numeric:tabular-nums'},`${n} / ${plan.length}`)),
+      h('div',{cls:'row'},h('div',{cls:'bar'},h('i',{style:`width:${nx?100*(S.coins-prev)/(nx.at-prev):100}%`})),nx?h('span',{cls:'row',style:'gap:5px;font-weight:800;font-variant-numeric:tabular-nums'},h('span',{cls:'coin s'}),`${S.coins} / ${nx.at}`):null),
+      h('p',{cls:'muted'},nx?`Surink dar ${nx.at-S.coins} tšk. Naujas objektas atsiras ten, kur matai klaustuką. Pasaulį gali keisti bet kada – taškai lieka tie patys.`:'Užauginai visą pasaulį. Išbandyk kitą arba rink taškus lyderių lentelei!')),
+    h('button',{cls:'btn',on:{click:()=>startQuiz('quiz',null)}},'Uždirbti taškų')];
+}
+const AVC=['#FF6BA6','#7357F6','#10BFA3','#FF8A4C','#4AA8FF','#D49500'];
+function rankRow(r,i,me){
+  const st=(r.last===today()||r.last===yday())?(+r.streak||0):0,nm=String(r.name||'?');let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.codePointAt(0))%997;
+  return h('div',{cls:'rank'+(me?' me':'')},h('span',{cls:'pos'},['🥇','🥈','🥉'][i]||String(i+1)),
+    h('span',{cls:'av',style:`background:${AVC[hsh%AVC.length]}`},nm.slice(0,1).toUpperCase()),
+    h('span',{cls:'grow'},h('b',null,nm+(me?' (tu)':'')),h('small',null,`${+r.grade||'?'} kl. · pasaulis ${builtCount(+r.coins||0)}/${AT.length}`)),
+    board.mode==='coins'?h('span',{cls:'val'},h('span',{cls:'coin s'}),String(+r.coins||0)):h('span',{cls:'val'},'🔥 '+st));
+}
+function vBoard(){
+  const meName=S.user?S.user.name:'',mine={name:meName||'Tu',coins:S.coins,streak:S.streak,last:S.last,grade:S.grade};
+  const out=[h('h1',null,'Lyderiai'),
+    h('div',{cls:'seg'},h('button',{'aria-pressed':String(board.mode==='coins'),on:{click:()=>{board.mode='coins';render()}}},'Taškai'),h('button',{'aria-pressed':String(board.mode==='streak'),on:{click:()=>{board.mode='streak';render()}}},'Serija'))];
+  const val=r=>board.mode==='coins'?(+r.coins||0):((r.last===today()||r.last===yday())?(+r.streak||0):0);
+  if(board.state==='loading')out.push(h('div',{cls:'row',role:'status'},h('div',{cls:'spin'}),h('b',null,'Kraunama lentelė…')));
+  else if(board.state==='err')out.push(h('div',{cls:'fb oops'},h('p',null,'Nepavyko pasiekti serverio.'),h('button',{cls:'btn small ghost',on:{click:()=>{loadBoard();render()}}},'Bandyti dar kartą')),rankRow(mine,0,true));
+  else{
+    let rows=(board.state==='ok'&&board.rows?board.rows.slice():[]);
+    const registered=S.user&&S.user.token;
+    if(registered){const k=rows.findIndex(r=>String(r.name).toLowerCase()===meName.toLowerCase());if(k>=0)rows[k]=Object.assign({},rows[k],mine);else rows.push(mine)}
+    else if(board.state!=='ok')rows=[mine];
+    rows.sort((a,b)=>val(b)-val(a)||(+b.coins||0)-(+a.coins||0));
+    rows.slice(0,50).forEach((r,i)=>out.push(rankRow(r,i,registered&&String(r.name).toLowerCase()===meName.toLowerCase()||board.state!=='ok')));
+    if(board.state==='local')out.push(h('p',{cls:'note'},'Čia matai tik save. Bendra klasės lentelė atsiras, kai programėlė bus prijungta prie serverio.'));
+    else if(!registered)out.push(h('div',{cls:'note stack'},h('span',null,`Žaidi be paskyros (${S.coins} tšk.), todėl lentelėje tavęs nėra.`),h('button',{cls:'btn small',on:{click:()=>{S.user=null;save();go('auth')}}},'Sukurti paskyrą')));
+  }
+  out.push(h('div',{cls:'row',style:'margin-top:auto'},h('span',{cls:'muted grow',style:'font-weight:700'},S.user&&S.user.token?'Prisijungęs: '+meName:'Žaidėjas: '+(meName||'svečias')),
+    h('button',{cls:'btn small ghost',on:{click:logout}},logoutArmed?'Tikrai atsijungti?':'Atsijungti')));
+  if(logoutArmed&&!(S.user&&S.user.token))out.push(h('p',{cls:'fb oops'},'Žaidi be paskyros: atsijungus šio įrenginio taškai ir miestas bus ištrinti.'));
+  return out;
+}
+function bubble(m){return h('div',{cls:'msg '+(m.role==='user'?'me':'bot')},m.content)}
+function vBot(){
+  const sug=['Paaiškink daugybą','Kada rašome nosines raides?','Kuo skiriasi am, is ir are?','Papasakok apie Žalgirio mūšį'];
+  return [h('div',{cls:'bothead'},robot(),h('div',null,h('h2',null,'Sveiki, kuo galiu padėti?'),h('p',{cls:'muted'},'Paklausk apie bet kurią pamokų temą.'))),
+    h('div',{cls:'chat',id:'chat','aria-live':'polite'},chat.map(bubble)),
+    chat.length?null:h('div',{cls:'chips'},sug.map(s=>h('button',{on:{click:()=>send(s)}},s))),
+    h('form',{cls:'compose',on:{submit:e=>{e.preventDefault();const i=document.getElementById('ask');const v=i.value.trim();if(v){i.value='';send(v)}}}},
+      h('input',{id:'ask',type:'text',placeholder:'Parašyk klausimą…','aria-label':'Klausimas robotukui',autocomplete:'off',maxlength:'400'}),h('button',{cls:'btn small violet',type:'submit'},'Siųsti'))];
+}
+let busy=false;
+async function send(text){
+  if(busy)return;busy=true;
+  chat.push({role:'user',content:text});if(screen==='bot')render();
+  const box=document.getElementById('chat');const b=h('div',{cls:'msg bot'},'Mąsto…');if(box)box.append(b);b.scrollIntoView({block:'end'});
+  const msgs=chat.slice(-10).map(m=>({role:m.role,content:m.content}));
+  if(msgs[0].role!=='user')msgs.shift();
+  msgs[0].content=sysPrompt()+'\n\nMokinio klausimas: '+msgs[0].content;
+  let ans;
+  try{ans=await askAI(msgs,null,t=>{b.textContent=t});chat.push({role:'assistant',content:ans})}
+  catch(e){ans=aiError(e);chat.pop()}
+  b.textContent=ans;busy=false;
+}
+function vPhoto(){
+  const out=[h('div',{cls:'qhead'},h('button',{cls:'x','aria-label':'Atgal',on:{click:()=>go('home')}},'←'),h('h2',null,'Nufotografuok savo mokymosi puslapį'))];
+  if(photoQs)return out.concat(h('section',{cls:'done'},h('div',{cls:'mascot'},'📝'),h('h1',null,'Tavo užduotys paruoštos!'),h('p',{cls:'muted'},photoQs.length+' užduotys pagal tavo nuotrauką.'),h('button',{cls:'btn',on:{click:()=>{const l=photoQs;photoQs=null;photo=null;startQuiz('photo',null,l)}}},'Peržiūrėti užduotis')));
+  if(photo){const img=h('img',{cls:'preview',alt:'Nufotografuotas puslapis'});img.src=photo.url;out.push(img)}
+  else out.push(h('label',{cls:'drop',for:'photo-input'},h('em',null,'📷'),'Paliesk ir nufotografuok vadovėlio ar pratybų puslapį'));
+  if(photoBusy)out.push(h('div',{cls:'row',role:'status'},h('div',{cls:'spin'}),h('b',null,'Mąsto… kuriu panašias užduotis')));
+  else if(photo)out.push(h('div',{cls:'row'},h('label',{cls:'btn ghost small',for:'photo-input'},'Fotografuoti iš naujo'),h('button',{cls:'btn grow',on:{click:makeFromPhoto}},'Sukurti užduotis')));
+  if(photoErr)out.push(h('div',{cls:'fb oops'},h('p',null,photoErr)));
+  out.push(h('p',{cls:'muted'},'Robotukas peržiūrės puslapį ir sukurs 5 panašias užduotis su paaiškinimais. Nuotrauka niekur neišsaugoma.'));
+  return out;
+}
+document.getElementById('photo-input').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const url=c.toDataURL('image/jpeg',.85);c.toBlob(blob=>{photo={url,blob,b64:url.split(',')[1]};photoErr='';photoQs=null;if(screen==='photo')render()},'image/jpeg',.85);URL.revokeObjectURL(im.src)};
+  im.onerror=()=>{photoErr='Nepavyko atidaryti nuotraukos. Pabandyk kitą.';render()};im.src=URL.createObjectURL(f);
+});
+async function makeFromPhoto(){
+  photoBusy=true;photoErr='';render();
+  const p=`Nuotraukoje – ${S.grade} klasės mokinio vadovėlio ar pratybų puslapis. Sukurk 5 naujas panašaus tipo ir sunkumo užduotis lietuvių kalba. Grąžink TIK JSON masyvą be jokio kito teksto: [{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"trumpas paaiškinimas"}]. "a" yra teisingo atsakymo indeksas (0–3). Atsakymų variantai trumpi, lygiai 4, tik vienas teisingas.`;
+  try{
+    const t=await askAI([{role:'user',content:p}],photo);
+    const arr=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));
+    const qs=arr.filter(x=>x&&typeof x.q==='string'&&Array.isArray(x.opts)&&x.opts.length===4&&x.opts[x.a]!=null).slice(0,8).map(x=>{const o=x.opts.map(String);return {t:'photo',q:x.q,a:o[x.a],opts:shuffle(o),expl:String(x.expl||'')}});
+    if(!qs.length)throw {code:'parse'};photoQs=qs;
+  }catch(e){photoErr=e&&e.code==='parse'||e instanceof SyntaxError?'Nepavyko perskaityti puslapio. Nufotografuok ryškiau ir iš arčiau.':aiError(e)}
+  photoBusy=false;if(screen==='photo')render();
+}
+
+function render(){
+  document.getElementById('coins').textContent=S.coins;document.getElementById('streak').textContent=curStreak();
+  const v={auth:vAuth,home:vHome,topics:vTopics,quiz:vQuiz,mist:vMist,grow:vGrow,board:vBoard,bot:vBot,photo:vPhoto}[screen]();
+  const view=document.getElementById('view');view.replaceChildren(...v.filter(Boolean));if(screen!=='bot')view.scrollTop=0;else view.scrollTop=view.scrollHeight;
+  renderTabs();
+}
+render();
+syncNow();
+if(standalone()&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+
+</body></html>
