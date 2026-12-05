@@ -236,7 +236,7 @@ p{margin:0}
 /* ============ NUSTATYMAS ============
    Įdiegtai (PWA) versijai: čia įklijuok Apps Script web app /exec nuorodą.
    Tada veiks prisijungimas, lyderių lentelė ir (jei įrašytas API raktas) robotukas. */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbzCE5WPBPldl7T77JZLP2sykapbbsxXNjfajajJlxvrl0q7FEaoqTShN2moaaip_w43/exec';
 
 /* ---------- helpers ---------- */
 const h=(t,p,...c)=>{const e=document.createElement(t);for(const k in p||{}){const v=p[k];if(k==='on'){for(const ev in v)e.addEventListener(ev,v[ev])}else if(k==='cls')e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const x of c.flat())if(x!=null&&x!==false)e.append(x);return e};
