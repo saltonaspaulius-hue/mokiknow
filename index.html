@@ -179,6 +179,23 @@ p{margin:0}
 .ltbubic{font-size:2.2rem;line-height:1;display:inline-block;animation:ltpop .8s cubic-bezier(.2,1.7,.4,1) .15s both,ltfloat 2.4s ease-in-out 1s infinite}@keyframes ltfloat{50%{transform:translateY(-3px) rotate(-5deg)}}
 .ltx{position:absolute;top:4px;right:6px;background:none;border:0;font-size:1.3rem;line-height:1;color:var(--muted);padding:4px;min-width:0;box-shadow:none}
 .ltmore{margin-top:8px;width:100%;background:var(--violet);color:var(--on-violet);border:0;border-radius:12px;padding:7px;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 var(--violet-d)}
+.celeb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:cfade .3s both}
+.celeb.out{animation:cfade .25s reverse both}@keyframes cfade{from{opacity:0}}
+.celebbox{position:relative;z-index:1;width:min(92vw,360px);text-align:center;background:var(--card);color:var(--ink);border:3px solid var(--violet);border-radius:28px;padding:20px 20px 16px;box-shadow:0 7px 0 var(--violet-d),0 22px 50px rgba(0,0,0,.25);animation:cpop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cpop{from{opacity:0;transform:scale(.3) translateY(40px)}}
+.celebtitle{font-family:var(--display);font-weight:800;font-size:1.55rem;line-height:1.1;color:var(--violet)}
+.celebcount{font-weight:800;font-size:.85rem;color:var(--muted);margin-top:2px}
+.celebart{position:relative;width:150px;height:150px;margin:6px auto 2px;display:grid;place-items:center}
+.celebrays{position:absolute;inset:-18px;border-radius:50%;background:repeating-conic-gradient(var(--orb) 0 12deg,transparent 12deg 30deg);opacity:.4;-webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%);animation:crays 9s linear infinite}
+@keyframes crays{to{transform:rotate(360deg)}}
+.celebico{position:relative;width:118px;height:118px;display:block;animation:cicon .9s cubic-bezier(.2,1.7,.4,1) .15s both,ltfloat 2.6s ease-in-out 1.1s infinite}.celebico svg{width:100%;height:100%;display:block}
+@keyframes cicon{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:none}}
+.celebbox h2{margin:6px 0 2px;font-family:var(--display);font-size:1.4rem}.celebbox p{margin:8px 0 14px;line-height:1.35}
+.celebgo{width:100%;border:0;border-radius:16px;padding:13px;font-weight:800;font-size:1.05rem;background:var(--teal);color:var(--on-teal);box-shadow:0 4px 0 var(--teal-d)}
+.celebskip{margin-top:8px;background:none;border:0;box-shadow:none;color:var(--muted);font-weight:700;min-width:0}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-5vh;width:8px;height:14px;border-radius:2px;transform:translateY(-12vh);animation:cfall var(--t) linear var(--d) infinite}
+@keyframes cfall{0%{transform:translate(0,-12vh) rotate(0)}100%{transform:translate(var(--x),112vh) rotate(var(--r))}}
 .ltcard{animation:ltcard .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes ltcard{from{opacity:0;transform:translateY(18px) scale(.95)}}
 .ltcard .ltbig{display:inline-block;animation:ltpop .8s cubic-bezier(.2,1.7,.4,1) .1s both}
 .pick button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 0;font-weight:800;font-size:.74rem;min-width:0}
@@ -249,7 +266,7 @@ const today=()=>dstr(Date.now()), yday=()=>dstr(Date.now()-864e5);
 
 /* ---------- state (this phone; the account copy lives on the server) ---------- */
 const KEY='mokiknow-v1', GOAL=10;
-const fresh=()=>({grade:3,coins:0,streak:0,last:'',best:0,days:[],tod:{d:'',n:0},right:0,total:0,mist:[],user:null,subj:'math',world:'city',seenBy:{},aiOk:false,hintOff:false});
+const fresh=()=>({grade:3,coins:0,streak:0,last:'',best:0,days:[],tod:{d:'',n:0},right:0,total:0,mist:[],user:null,subj:'math',world:'city',seenBy:{city:0},aiOk:false,hintOff:false});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!S.seenBy)S.seenBy={city:S.seen||0};
@@ -650,7 +667,7 @@ const ltIcoEl=(p,cls)=>{const s=h('span',{cls:cls});s.innerHTML=ltIco(p);return 
 [['vente',.14,.03],['orvid',-.14,.10],['plat',.04,.06],['ogins',.02,-.02],['rumsis',.12,-.03],['parnid',-.02,-.02],['merid',.04,0]].forEach(([id,dx,dy])=>{const p=LT_PLACES.find(q=>q.id===id);p.mx+=dx;p.my+=dy});
 WORLDS.lt={n:'Lietuva',ic:'🗺️',lv:['Pirmieji atradimai','Keliautojas','Tyrinėtojas','Lietuvos žinovas'],t:LT_PLACES.map(p=>p.id).join(' ')};
 LT_PLACES.forEach(p=>{NAMES[p.id]=p.n});
-let ltOpen=null;
+let ltOpen=null,celebDone=false;
 const ltCalm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ltX=lon=>40+(lon-20.9)*52, ltY=lat=>12+(56.5-lat)*90;
 const ltPts=a=>a.map(p=>ltX(p[0]).toFixed(1)+' '+ltY(p[1]).toFixed(1));
@@ -753,6 +770,43 @@ function ltBubble(i){
   wrap.append(b);
   const bw=b.offsetWidth,bh=b.offsetHeight,left=Math.max(6,Math.min(W-bw-6,x-bw/2)),up=y-bh-16>4;
   b.style.left=left+'px';b.style.top=(up?y-bh-16:y+16)+'px';b.style.setProperty('--ax',(x-left)+'px');b.classList.add(up?'up':'down');
+}
+/* ---------- šventė atrakinus naują objektą ---------- */
+const ltWord=(n,lt)=>{const a=n%10,b=n%100;return lt?(a===1&&b!==11?'naują vietą':a>=2&&a<=9&&(b<12||b>19)?'naujas vietas':'naujų vietų'):(a===1&&b!==11?'naują objektą':a>=2&&a<=9&&(b<12||b>19)?'naujus objektus':'naujų objektų')};
+function itemArt(w,i){
+  if(w==='lt'){const s=h('div',{cls:'celebico'});s.innerHTML=ltIco(LT_PLACES[i]);return s}
+  const p=planOf(w)[i],s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox','0 0 100 110');s.setAttribute('class','celebico');s.setAttribute('aria-hidden','true');
+  s.innerHTML=`<g>${DRAW[p.type](50,100,WALL[i%WALL.length],WALL[(i+2)%WALL.length],i)}</g>`;
+  requestAnimationFrame(()=>{try{const b=s.firstChild.getBBox(),m=Math.max(b.width,b.height)+10;s.setAttribute('viewBox',`${(b.x+b.width/2-m/2).toFixed(1)} ${(b.y+b.height/2-m/2).toFixed(1)} ${m.toFixed(1)} ${m.toFixed(1)}`)}catch(e){}});
+  return s;
+}
+function celebrate(w,from,to){
+  if(document.querySelector('.celeb'))return;
+  const lt=w==='lt',items=[];for(let i=from;i<to;i++)items.push(i);
+  let k=0;
+  const cf=h('div',{cls:'confetti','aria-hidden':'true'});
+  const cols=['var(--orb)','var(--violet)','var(--teal)','var(--bad)','var(--river)','var(--pink)'];
+  for(let j=0;j<44;j++){const c=h('i');c.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;background:${cols[j%cols.length]};--d:${(Math.random()*2.2).toFixed(2)}s;--t:${(2.6+Math.random()*2).toFixed(2)}s;--x:${(Math.random()*80-40).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;${j%3?'':'border-radius:50%;width:10px;height:10px;'}`;cf.append(c)}
+  const box=h('div',{cls:'celebbox'});
+  const ov=h('div',{cls:'celeb',role:'dialog','aria-modal':'true','aria-label':lt?'Nauja vieta':'Naujas objektas'},cf,box);
+  const close=()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),260);celebDone=true;render()};
+  const show=()=>{
+    const i=items[k],last=k===items.length-1,P=lt?LT_PLACES[i]:null,nm=lt?P.n:NAMES[planOf(w)[i].type]||'';
+    box.replaceChildren(...[
+      h('div',{cls:'celebtitle'},items.length>1?`Atrakinai ${items.length} ${ltWord(items.length,lt)}!`:lt?'Nauja vieta!':'Naujas atradimas!'),
+      items.length>1?h('div',{cls:'celebcount'},`${k+1} iš ${items.length}`):null,
+      h('div',{cls:'celebart'},h('div',{cls:'celebrays'}),itemArt(w,i)),
+      h('h2',null,nm.charAt(0).toUpperCase()+nm.slice(1)),
+      lt?h('div',{cls:'muted',style:'font-weight:700'},'📍 '+P.where):null,
+      h('p',null,lt?P.short:`Jis atsirado tavo pasaulyje „${WORLDS[w].n}“. Rink taškus – atsiras dar daugiau!`),
+      h('button',{cls:'celebgo',on:{click:()=>{if(last)close();else{k++;show()}}}},last?(lt?'Žiūrėti žemėlapyje':'Žiūrėti pasaulyje'):'Kitas ›'),
+      items.length>2&&!last?h('button',{cls:'celebskip',on:{click:close}},'Praleisti'):null].filter(Boolean));
+    box.style.animation='none';void box.offsetWidth;box.style.animation='';
+    box.querySelector('.celebgo').focus();
+  };
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  document.body.append(ov);show();
 }
 function ltStory(coins,fresh){
   const n=builtCount(coins),i=ltOpen;
@@ -1045,9 +1099,12 @@ function vMist(){
   return out;
 }
 function vGrow(){
-  const w=curWorld(),W=WORLDS[w],plan=planOf(w),n=builtCount(S.coins),nx=plan[n],prev=n?AT[n-1]:0,seen=Math.min(S.seenBy[w]||0,n);
-  const fresh=w==='lt'&&seen<n;if(fresh){ltOpen=n-1;setTimeout(()=>{if(screen==='grow')ltBubble(n-1)},ltCalm?0:Math.min(n-seen,12)*250+1100)}
-  const scene=worldScene(w,S.coins,seen);S.seenBy[w]=n;save();
+  const w=curWorld(),W=WORLDS[w],plan=planOf(w),n=builtCount(S.coins),nx=plan[n],prev=n?AT[n-1]:0,seen=S.seenBy[w]==null?n:Math.min(S.seenBy[w],n);
+  /* nauji objektai: pirma šventė (celebrate), o ją uždarius žemėlapis perpiešiamas ir animacijos sugroja iš naujo */
+  const celebNow=seen<n&&!celebDone;
+  const fresh=w==='lt'&&seen<n;if(fresh){ltOpen=n-1;if(!celebNow)setTimeout(()=>{if(screen==='grow')ltBubble(n-1)},ltCalm?0:Math.min(n-seen,12)*250+1100)}
+  const scene=worldScene(w,S.coins,seen);
+  if(celebNow)setTimeout(()=>{if(screen==='grow')celebrate(w,seen,n)},0);else{S.seenBy[w]=n;save();celebDone=false}
   return [h('div',{cls:'row'},h('h1',{cls:'grow'},'Mano pasaulis'),h('span',{cls:'pill',style:'padding-left:12px'},levelName(w,S.coins))),
     scene,
     w==='lt'?ltStory(S.coins,fresh&&ltOpen===n-1):null,
