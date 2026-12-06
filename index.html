@@ -262,6 +262,11 @@ p{margin:0}
 @keyframes avhop{50%{transform:translateY(-9px)}}
 .scene .avbub{animation:ltbub .3s cubic-bezier(.2,1.5,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
 .qtools{gap:8px;flex-wrap:wrap}
+.dq .dqrow{display:flex;align-items:center;gap:10px;background:none;border:2px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left;width:100%;color:inherit}
+.dq .dqrow.done{opacity:.7;border-style:dashed}
+.dq .dqrow .grow{display:flex;flex-direction:column;gap:5px}.dq .dqrow b{font-size:.92rem;line-height:1.2}
+.dq .dqi{font-size:1.3rem;min-width:28px;text-align:center}.dq .dqr{font-weight:900;color:var(--teal-d);white-space:nowrap}
+.dq .bar{height:8px}
 .weak{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--pink);border-radius:18px;padding:10px 14px;text-align:left;width:100%;box-shadow:0 4px 0 var(--pink)}
 .weak .glyph{font-size:1.4rem;font-weight:900;min-width:36px;text-align:center}.weak span{display:flex;flex-direction:column}.weak small{color:var(--muted);font-weight:700}
 .pbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:130px;align-items:end}
@@ -2260,7 +2265,7 @@ function startQuiz(mode,tid,list){
   if(mode==='game'){quiz.end=Date.now()+60000;timerId=setInterval(tick,250)}
   render();
 }
-function finish(){if(timerId){clearInterval(timerId);timerId=null}quiz.finished=true;save();syncNow();render()}
+function finish(){if(timerId){clearInterval(timerId);timerId=null}quiz.finished=true;dqFinish();save();syncNow();render()}
 function tick(){if(!quiz)return;const left=Math.max(0,Math.ceil((quiz.end-Date.now())/1000));const el=document.getElementById('timer');if(el)el.textContent=left;if(left<=0)finish()}
 function reward(n){
   S.coins+=n;quiz.earned+=n;const d=today();
@@ -2274,7 +2279,7 @@ function answer(opt){
     const tp=q.tid&&TOPICS.find(x=>x.id===q.tid),sj=tp?(tp.s||'math'):null;
     if(sj&&SUBJ[sj]){S.stat=S.stat||{};const st=S.stat[sj]||(S.stat[sj]={r:0,t:0});st.t++;if(good)st.r++}
     if(q.tid){S.tstat=S.tstat||{};const ts=S.tstat[q.tid]||(S.tstat[q.tid]={r:0,t:0,l:[]});ts.t++;if(good)ts.r++;ts.l=(ts.l||[]).concat(good?1:0).slice(-10)}
-    logDay(sj,good)}
+    logDay(sj,good);dqAnswer(q,sj,good)}
   if(good){
     if(!quiz.retried)reward(quiz.mode==='mist'?3:1);
     if(quiz.mode==='mist')S.mist=S.mist.filter(m=>m.q!==q.q);
@@ -2337,6 +2342,50 @@ function vAuth(){
     be?null:h('p',{cls:'note'},'Paskyros su PIN ir bendra lyderių lentelė įsijungia, kai programėlė prijungta prie serverio. Kol kas taškai saugomi tik šiame įrenginyje.')];
 }
 const subjPicker=()=>h('section',{cls:'stack'},h('div',{cls:'label'},'Dalykas'),h('div',{cls:'chips'},Object.keys(SUBJ).map(k=>h('button',{'aria-pressed':String(curSubj()===k),on:{click:()=>{S.subj=k;openTopic=null;save();render()}}},SUBJ[k]))));
+/* ---------- dienos užduotys (2026-12-06): 3 kasdien, visą dieną tos pačios; už kiekvieną taškai, už visas – premija ---------- */
+const DQ_BONUS=20;
+function dqRnd(s){let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return ()=>{x=Math.imul(x^x>>>15,2246822507);x=Math.imul(x^x>>>13,3266489909);return ((x^=x>>>16)>>>0)/4294967296}}
+function dqToday(){
+  const d=today();if(S.dq&&S.dq.d===d)return S.dq;
+  const rnd=dqRnd(d+'|'+(S.user?S.user.name:'')+'|'+S.grade),pk=a=>a[Math.floor(rnd()*a.length)];
+  const subs=Object.keys(SUBJ).filter(s=>TOPICS.some(x=>x.s===s&&x.min<=S.grade)),s=subs.includes(curSubj())&&rnd()<.5?curSubj():pk(subs);
+  const tp=pk(TOPICS.filter(x=>x.min<=S.grade&&x.s!==s&&x.id!=='ltspell')),list=[{k:'subj',s,goal:5,r:10},{k:'topic',tid:tp.id,goal:3,r:10}];
+  const extra=[{k:'game',goal:8,r:15},{k:'run',goal:5,r:10},{k:'quiz',goal:1,r:15}];if((S.mist||[]).length>=3)extra.push({k:'mist',goal:3,r:15},{k:'mist',goal:3,r:15});
+  list.push(pk(extra));list.forEach(x=>{x.p=0;x.done=false});
+  S.dq={d,list,run:0,bonus:false};return S.dq;
+}
+function dqText(x){const tp=x.tid&&TOPICS.find(y=>y.id===x.tid);
+  return x.k==='subj'?`Teisingai atsakyk į ${x.goal} klausimus: ${SUBJ[x.s]}`:x.k==='topic'?`${x.goal} teisingi atsakymai temoje „${tp?tp.n:'?'}“`
+    :x.k==='game'?`Žaidime per 60 s atsakyk teisingai į ${x.goal}`:x.k==='run'?`Atsakyk teisingai ${x.goal} kartus iš eilės`:x.k==='quiz'?'Treniruotėje surink bent 9 iš 10':`Ištaisyk ${x.goal} klaidas`}
+function dqIcon(x){return {subj:'📚',topic:'🎯',game:'⚡',run:'🔥',quiz:'🏅',mist:'🛠️'}[x.k]}
+function dqStart(x){const tp=x.tid&&TOPICS.find(y=>y.id===x.tid);
+  if(x.k==='subj'){S.subj=x.s;save();startQuiz('quiz',null)}
+  else if(x.k==='topic'&&tp){S.subj=tp.s;save();startQuiz('quiz',tp.id)}
+  else if(x.k==='game')startQuiz('game',null);
+  else if(x.k==='mist'){if(S.mist.length)startQuiz('mist',null,shuffle(S.mist).slice(0,10));else go('mist')}
+  else startQuiz('quiz',null)}
+/* įskaito pažangą ir išmoka taškus; naujai įvykdytos užduotys rodomos rezultatų ekrane */
+function dqCheck(){const D=dqToday();
+  for(const x of D.list)if(!x.done&&x.p>=x.goal){x.done=true;S.coins+=x.r;if(quiz){quiz.earned+=x.r;(quiz.dq=quiz.dq||[]).push(x)}}
+  if(!D.bonus&&D.list.every(x=>x.done)){D.bonus=true;S.coins+=DQ_BONUS;if(quiz){quiz.earned+=DQ_BONUS;quiz.dqAll=true}}}
+function dqAnswer(q,sj,good){const D=dqToday();D.run=good?D.run+1:0;
+  for(const x of D.list){if(x.done)continue;
+    if(good&&x.k==='subj'&&sj===x.s)x.p++;
+    if(good&&x.k==='topic'&&q.tid===x.tid)x.p++;
+    if(good&&x.k==='mist'&&quiz.mode==='mist')x.p++;
+    if(x.k==='run')x.p=Math.max(x.p,D.run);
+    if(x.k==='game'&&quiz.mode==='game')x.p=Math.max(x.p,quiz.ok)}
+  dqCheck()}
+function dqFinish(){const D=dqToday();for(const x of D.list)if(!x.done&&x.k==='quiz'&&quiz.mode==='quiz'&&quiz.list.length>=10&&quiz.ok>=9)x.p=1;dqCheck()}
+function dqCard(){const D=dqToday(),n=D.list.filter(x=>x.done).length;
+  return h('section',{cls:'card stack dq'},
+    h('div',{cls:'row'},h('b',{cls:'grow'},'Dienos užduotys'),h('span',{cls:'pill'},`${n} / ${D.list.length}`)),
+    ...D.list.map(x=>h('button',{cls:'dqrow'+(x.done?' done':''),disabled:x.done,on:{click:()=>dqStart(x)}},
+      h('span',{cls:'dqi','aria-hidden':'true'},x.done?'✅':dqIcon(x)),
+      h('span',{cls:'grow'},h('b',null,dqText(x)),x.goal>1&&!x.done?h('span',{cls:'bar'},h('i',{style:`width:${100*Math.min(x.p,x.goal)/x.goal}%`})):null),
+      h('span',{cls:'dqr'},x.done?'Atlikta':`+${x.r}`))),
+    h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},D.bonus?'Visos užduotys įvykdytos! Rytoj lauks naujos.':`Įvykdyk visas tris ir gausi dar +${DQ_BONUS} tšk.`));
+}
 function streakCard(){
   const st=curStreak(),n=todayN(),now=new Date(),dow=(now.getDay()+6)%7,days=S.days||[];
   return h('section',{cls:'card streak'},
@@ -2379,6 +2428,7 @@ function vHome(){
     h('section',{cls:'hero'},h('button',{cls:'avhero','aria-label':'Keisti avatarą',on:{click:()=>openAvatar('home')}},avEl(avOf(),''),h('span',{cls:'avedit','aria-hidden':'true'},'✏️')),h('div',{cls:'stack grow'},h('h1',null,`Labas, ${S.user?S.user.name:'drauge'}!`),h('p',{cls:'muted'},nx?(curWorld()==='lt'?`Dar ${nx.at-S.coins} tšk. – ir atrasi naują Lietuvos vietą.`:`Dar ${nx.at-S.coins} tšk. – ir tavo pasaulyje atsiras ${NAMES[nx.type]}.`):'Tavo pasaulis užaugo iki galo!'))),
     standalone()&&ios&&!S.hintOff?h('div',{cls:'note row'},h('span',{cls:'grow'},'Įdiek į telefoną: Safari apačioje paspausk „Bendrinti“ ir pasirink „Add to Home Screen“.'),h('button',{cls:'x','aria-label':'Slėpti',on:{click:()=>{S.hintOff=true;save();render()}}},'✕')):null,
     streakCard(),
+    dqCard(),
     subjPicker(),
     weakCard(),
     h('button',{cls:'btn big',on:{click:()=>startQuiz('quiz',null)}},h('span',{cls:'glyph'},'▶'),h('span',null,'Greita treniruotė',h('small',null,`${SUBJ[curSubj()]}: 10 užduočių, ${S.grade} klasė`))),
@@ -2415,6 +2465,7 @@ function vQuiz(){
       h('div',{cls:'score'},quiz.mode==='game'?quiz.ok:`${quiz.ok} / ${n}`),h('p',{cls:'muted'},quiz.mode==='game'?'teisingi atsakymai per 60 sekundžių':'teisingi atsakymai'),
       h('div',{cls:'row wrap',style:'justify-content:center'},h('div',{cls:'pill'},h('span',{cls:'coin'}),'+'+quiz.earned+' taškų'),h('div',{cls:'pill'},h('span',{cls:'flame'},'🔥'),curStreak()+' d. serija')),
       nb>0?h('button',{cls:'btn sun',on:{click:()=>go('grow')}},curWorld()==='lt'?(nb===1?'Žemėlapyje atrasta nauja vieta! Pažiūrėti':`Žemėlapyje atrasta naujų vietų: ${nb}. Pažiūrėti`):nb===1?'Tavo pasaulyje atsirado naujas objektas! Pažiūrėti':`Tavo pasaulyje atsirado naujų objektų: ${nb}. Pažiūrėti`):null,
+      quiz.dq?h('div',{cls:'card stack dq'},h('b',null,quiz.dqAll?`Visos dienos užduotys įvykdytos! Premija +${DQ_BONUS} tšk.`:'Dienos užduotis įvykdyta!'),...quiz.dq.map(x=>h('div',{cls:'row'},h('span',{'aria-hidden':'true'},'✅'),h('span',{cls:'grow'},dqText(x)),h('b',null,`+${x.r}`)))):null,
       newAcc.length?h('button',{cls:'gift',on:{click:()=>openAvatar('home')}},avEl(Object.assign(avOf(),{[newAcc[0].k]:newAcc[0].o[0]}),''),h('span',null,h('b',null,newAcc.length>1?`Atrakinai ${newAcc.length} avataro priedus!`:`Atrakinai: ${newAcc[0].o[1]}!`),h('small',null,'Paspausk ir pasipuošk'))):null,
       h('div',{cls:'row wrap',style:'justify-content:center'},
         quiz.mode!=='mist'&&quiz.mode!=='photo'?h('button',{cls:'btn',on:{click:()=>startQuiz(quiz.mode,quiz.tid)}},'Pakartoti užduotis'):null,
