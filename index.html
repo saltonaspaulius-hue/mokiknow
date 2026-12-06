@@ -57,7 +57,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .flame{font-size:1.05rem;padding-left:4px}
 #view{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-block:6px 18px}
 #tabs{display:flex;gap:2px;padding-block:8px 10px;border-top:2px solid var(--line)}
-#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:.68rem;font-weight:800;color:var(--muted)}
+#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:.68rem;font-weight:800;color:var(--muted);white-space:nowrap;letter-spacing:-.01em}
+#tabs:has(> :nth-child(7)){gap:0}
+#tabs:has(> :nth-child(7)) button{font-size:.6rem;flex:1 1 auto;padding-inline:1px}
 #tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 #tabs button[aria-current="page"]{background:var(--card);color:var(--teal-d);box-shadow:0 3px 0 var(--line)}
 h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
@@ -2592,11 +2594,11 @@ function loadBoard(){
 }
 
 /* ---------- views ---------- */
-const TABS=[['home','Pradžia','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['topics','Temos','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['mist','Klaidos','M12 7V3L7 7l5 4V7a5 5 0 1 1-5 5'],['grow','Pasaulis','M3 21V10l6-3v14M9 21V4l6 3v14M15 21v-8l6 2v6M2 21h20'],['board','Lyderiai','M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8'],['bot','Robotas','M4 5h16v11H9l-5 4z']];
+const TABS=[['home','Pradžia','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['topics','Temos','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['mist','Klaidos','M12 7V3L7 7l5 4V7a5 5 0 1 1-5 5'],['grow','Pasaulis','M3 21V10l6-3v14M9 21V4l6 3v14M15 21v-8l6 2v6M2 21h20'],['board','Lyderiai','M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8'],['photo','Pasikartoti','M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],['bot','Robotas','M4 5h16v11H9l-5 4z']];
 function renderTabs(){
   const nav=document.getElementById('tabs');nav.hidden=screen==='quiz'||screen==='auth';
-  nav.replaceChildren(...TABS.filter(t=>t[0]!=='bot'||aiOn()).map(([id,n,d])=>{
-    const b=h('button',{'aria-current':(screen===id||(id==='home'&&screen==='photo')||(id===avBack&&screen==='avatar'))?'page':null,on:{click:()=>go(id)}});
+  nav.replaceChildren(...TABS.filter(t=>t[0]==='bot'?aiOn():t[0]==='photo'?aiOn()||(S.tests||[]).length:true).map(([id,n,d])=>{
+    const b=h('button',{'aria-current':(screen===id||(id===avBack&&screen==='avatar'))?'page':null,on:{click:()=>{if(id==='photo')testOpen=null;go(id)}}});
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;b.append(n);return b}));
 }
 const ROBOT='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="24" width="8" height="18" rx="4" fill="var(--violet)"/><rect x="52" y="24" width="8" height="18" rx="4" fill="var(--violet)"/><rect x="10" y="10" width="44" height="42" rx="12" fill="var(--teal)" stroke="var(--teal-d)" stroke-width="3"/><rect x="17" y="18" width="30" height="22" rx="8" fill="var(--card)"/><circle cx="26" cy="28" r="3.5" fill="var(--ink)"/><circle cx="38" cy="28" r="3.5" fill="var(--ink)"/><path d="M26 34q6 5 12 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect x="22" y="44" width="20" height="4" rx="2" fill="var(--teal-d)"/></svg>';
