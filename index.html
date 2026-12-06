@@ -237,6 +237,13 @@ p{margin:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}
 .chips button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet-d);color:var(--on-violet)}
+.pages{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.page{position:relative;aspect-ratio:3/4;border-radius:14px;border:2px solid var(--line);background:var(--card);overflow:hidden;display:block}
+.page img{width:100%;height:100%;object-fit:cover;display:block}.page>span{position:absolute;left:6px;bottom:6px;background:var(--violet);color:#fff;font-weight:800;border-radius:999px;padding:1px 8px;font-size:.8rem}
+.pagex{position:absolute;top:4px;right:4px;width:30px;height:30px;min-width:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;box-shadow:none}
+.page.add{border-style:dashed;display:grid;place-content:center;text-align:center;font-weight:800;color:var(--muted);cursor:pointer}.page.add b{font-size:2rem;line-height:1}
+.sumlist{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.4}
+.testrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:none;color:var(--ink)}.testrow small{display:block;color:var(--muted);font-weight:700}
 .preview{width:100%;max-height:260px;object-fit:contain;border-radius:16px;border:2px solid var(--line);background:var(--card)}
 .drop{border:3px dashed var(--line);border-radius:20px;padding:28px 16px;text-align:center;font-weight:800;display:block;cursor:pointer}
 .drop em{display:block;font-style:normal;font-size:3rem}
@@ -579,13 +586,14 @@ const LT_FACTS=['Lietuvos vardas pirmą kartą paminėtas 1009 metais – daugia
 const tripFact=t=>t.c==='LT'?{cap:'Vilnius',f:'Sveikas sugrįžęs namo! '+LT_FACTS[(t.round-1)%LT_FACTS.length]}:TRIP_FACTS[t.c]||null;
 const factCard=t=>{const x=tripFact(t);return x?h('div',{cls:'fact'},h('span',{cls:'factflag','aria-hidden':'true'},t.f),h('div',null,h('b',null,t.n),h('small',null,'Sostinė: '+x.cap),h('p',null,x.f))):null};
 const todayN=()=>S.tod&&S.tod.d===today()?S.tod.n:0;
-let screen=S.user?'home':'auth', quiz=null, openTopic=null, timerId=null, chat=[], photo=null, photoQs=null, photoBusy=false, photoErr='';
+let screen=S.user?'home':'auth', quiz=null, openTopic=null, timerId=null, chat=[], photos=[], testOpen=null, testDel=false, photoQs=null, photoBusy=false, photoErr='';
 let board={rows:null,state:'idle',mode:'coins'}, logoutArmed=false;
 
 /* ---------- environment ---------- */
 const hasGAS=()=>typeof google!=='undefined'&&google.script&&google.script.run;
 const inClaude=()=>!!(window.claude&&window.claude.use);
-const hasBackend=()=>!!hasGAS()||!!API_URL;
+/* Claude artifact'e kiti serveriai užblokuoti: ten dirbama be serverio (svečio režimas, robotukas – per Claude). */
+const hasBackend=()=>!!hasGAS()||(!!API_URL&&!inClaude());
 const aiOn=()=>inClaude()||(hasBackend()&&S.aiOk);
 const standalone=()=>!inClaude()&&!hasGAS();
 async function api(p){
@@ -2479,10 +2487,10 @@ async function askAI(messages,img,onText){
   if(s){
     const opts={cache:false};
     if(onText)opts.onText=o=>onText(o.text);
-    if(img){const lim=await s.limits().catch(()=>null);if(!lim||!lim.images)throw {code:'no_images'};opts.images=[img.blob]}
+    if(img){const L=[].concat(img),lim=await s.limits().catch(()=>null);if(!lim||!lim.images)throw {code:'no_images'};if(typeof lim.images==='number'&&lim.images<L.length)throw {code:'too_many'};opts.images=L.map(x=>x.blob)}
     return (await s(messages,opts)).text;
   }
-  if(hasBackend()){const r=await api({action:'ai',messages,image:img?img.b64:null});if(!r||r.error)throw {code:'gas',message:String(r&&r.error)};return r.text}
+  if(hasBackend()){const r=await api({action:'ai',messages,images:img?[].concat(img).map(x=>x.b64):null});if(!r||r.error)throw {code:'gas',message:String(r&&r.error)};return r.text}
   throw {code:'unavailable'};
 }
 const aiError=e=>{const c=e&&e.code;
@@ -2530,7 +2538,7 @@ function startQuiz(mode,tid,list){
   if(mode==='game'){quiz.end=Date.now()+60000;timerId=setInterval(tick,250)}
   render();
 }
-function finish(){if(timerId){clearInterval(timerId);timerId=null}quiz.finished=true;dqFinish();save();syncNow();render()}
+function finish(){if(timerId){clearInterval(timerId);timerId=null}quiz.finished=true;{const T=quiz.testId&&testById(quiz.testId);if(T){quiz.prevBest=T.tries?T.best:null;T.tries=(T.tries||0)+1;T.best=Math.max(T.best||0,quiz.ok)}}dqFinish();save();syncNow();render()}
 function tick(){if(!quiz)return;const left=Math.max(0,Math.ceil((quiz.end-Date.now())/1000));const el=document.getElementById('timer');if(el)el.textContent=left;if(left<=0)finish()}
 function reward(n){
   S.coins+=n;quiz.earned+=n;const d=today();
@@ -2722,7 +2730,7 @@ function vHome(){
     h('button',{cls:'btn big',on:{click:()=>startQuiz('quiz',null)}},h('span',{cls:'glyph'},'▶'),h('span',null,'Greita treniruotė',h('small',null,`${SUBJ[curSubj()]}: 10 užduočių, ${S.grade} klasė`))),
     h('div',{cls:'row'},
       h('button',{cls:'btn big sun grow',on:{click:()=>go('topics')}},h('span',null,'Temos',h('small',null,topicsFor(S.grade).length+' temos'))),
-      aiOn()?h('button',{cls:'btn big pink grow',on:{click:()=>go('photo')}},h('span',null,'Nufotografuoti',h('small',null,'užduotys iš lapo')))
+      aiOn()||(S.tests||[]).length?h('button',{cls:'btn big pink grow',on:{click:()=>{testOpen=null;go('photo')}}},h('span',null,'Nufotografuoti',h('small',null,'užduotys ir testai')))
             :h('button',{cls:'btn big pink grow',on:{click:()=>go('grow')}},h('span',null,'Mano pasaulis',h('small',null,`${WORLDS[curWorld()].n} · ${levelName(curWorld(),S.coins)}`)))),
     h('section',{cls:'stack'},h('div',{cls:'label'},'Mano klasė'),
       h('div',{cls:'grades'},[1,2,3,4,5,6,7,8].map(g=>h('button',{'aria-pressed':String(S.grade===g),'aria-label':g+' klasė',on:{click:()=>{S.grade=g;save();syncNow();render()}}},g)))),
@@ -2752,6 +2760,7 @@ function vQuiz(){
     const n=quiz.mode==='game'?quiz.i+(quiz.picked!=null?1:0):quiz.list.length, great=quiz.ok>=n*0.7, nb=doneIn(curWorld(),S.coins)-quiz.b0,newAcc=avUnlocked(quiz.c0||S.coins,S.coins);
     return [h('section',{cls:'done'},robot(),h('h1',null,great?'Šauniai padirbėjai!':'Gera pradžia, pabandyk dar!'),
       h('div',{cls:'score'},quiz.mode==='game'?quiz.ok:`${quiz.ok} / ${n}`),h('p',{cls:'muted'},quiz.mode==='game'?'teisingi atsakymai per 60 sekundžių':'teisingi atsakymai'),
+      quiz.testId?h('p',{cls:'muted',style:'font-weight:800'},quiz.prevBest==null?'Pirmas bandymas. Pakartok prieš kontrolinį!':quiz.ok>quiz.prevBest?`Naujas rekordas! Anksčiau geriausias: ${quiz.prevBest} / ${quiz.list.length}`:`Geriausias rezultatas: ${Math.max(quiz.ok,quiz.prevBest)} / ${quiz.list.length}`):null,
       h('div',{cls:'row wrap',style:'justify-content:center'},h('div',{cls:'pill'},h('span',{cls:'coin'}),'+'+quiz.earned+' taškų'),quiz.country?h('div',{cls:'pill'},h('span',{cls:'flame'},tripAt(quiz.country).f),(quiz.home?'Grįžai namo: ':'Nauja šalis: ')+tripAt(quiz.country).n+'!'):h('div',{cls:'pill'},h('span',{cls:'flame'},'🌍'),ldOf()+' šal.')),
       quiz.country&&!quiz.home?factCard(tripAt(quiz.country)):null,
       nb>0?h('button',{cls:'btn sun',on:{click:()=>go('grow')}},curWorld()==='lt'?(nb===1?'Žemėlapyje atrasta nauja vieta! Pažiūrėti':`Žemėlapyje atrasta naujų vietų: ${nb}. Pažiūrėti`):nb===1?'Tavo pasaulyje atsirado naujas objektas! Pažiūrėti':`Tavo pasaulyje atsirado naujų objektų: ${nb}. Pažiūrėti`):null,
@@ -2759,6 +2768,7 @@ function vQuiz(){
       newAcc.length?h('button',{cls:'gift',on:{click:()=>openAvatar('home')}},avEl(Object.assign(avOf(),{[newAcc[0].k]:newAcc[0].o[0]}),''),h('span',null,h('b',null,newAcc.length>1?`Atrakinai ${newAcc.length} avataro priedus!`:`Atrakinai: ${newAcc[0].o[1]}!`),h('small',null,'Paspausk ir pasipuošk'))):null,
       h('div',{cls:'row wrap',style:'justify-content:center'},
         quiz.mode!=='mist'&&quiz.mode!=='photo'?h('button',{cls:'btn',on:{click:()=>startQuiz(quiz.mode,quiz.tid)}},'Pakartoti užduotis'):null,
+        quiz.testId&&testById(quiz.testId)?h('button',{cls:'btn',on:{click:()=>startTest(quiz.testId)}},'Kartoti testą'):null,
         h('button',{cls:'btn ghost',on:{click:()=>go('home')}},'Grįžti į pradinį ekraną')))];
   }
   const done=quiz.picked!=null, good=quiz.picked===q.a, long=q.q.length>34, texty=q.opts.some(o=>o.length>7);
@@ -2869,34 +2879,73 @@ async function send(text){
   catch(e){ans=aiError(e);chat.pop()}
   b.textContent=ans;busy=false;
 }
+/* ---------- Nuotraukos: greitos užduotys arba pasiruošimas kontroliniam iš kelių puslapių ----------
+   Nuotraukos niekur nesaugomos; išsaugomi tik sukurti testai (S.tests, tik telefone). */
+const MAX_PAGES=5,MAX_TESTS=12;
+const testById=id=>(S.tests||[]).find(t=>t.id===id);
+function startTest(id){const T=testById(id);if(!T)return;startQuiz('photo',null,T.qs.map(x=>({t:'photo',q:x.q,a:x.a,opts:shuffle(x.opts.slice()),expl:x.expl})));quiz.testId=id}
 function vPhoto(){
-  const out=[h('div',{cls:'qhead'},h('button',{cls:'x','aria-label':'Atgal',on:{click:()=>go('home')}},'←'),h('h2',null,'Nufotografuok savo mokymosi puslapį'))];
-  if(photoQs)return out.concat(h('section',{cls:'done'},h('div',{cls:'mascot'},'📝'),h('h1',null,'Tavo užduotys paruoštos!'),h('p',{cls:'muted'},photoQs.length+' užduotys pagal tavo nuotrauką.'),h('button',{cls:'btn',on:{click:()=>{const l=photoQs;photoQs=null;photo=null;startQuiz('photo',null,l)}}},'Peržiūrėti užduotis')));
-  if(photo){const img=h('img',{cls:'preview',alt:'Nufotografuotas puslapis'});img.src=photo.url;out.push(img)}
+  const back=()=>{if(testOpen){testOpen=null;testDel=false;render()}else go('home')};
+  const out=[h('div',{cls:'qhead'},h('button',{cls:'x','aria-label':'Atgal',on:{click:back}},'←'),h('h2',null,testOpen?'Pasiruošimas kontroliniam':'Nufotografuok savo mokymosi puslapius'))];
+  const T=testOpen&&testById(testOpen);
+  if(T)return out.concat(h('section',{cls:'card stack'},h('h1',{style:'margin:0'},T.title),
+      h('div',{cls:'muted',style:'font-weight:700'},`${T.qs.length} klausimų · sukurta ${T.d}${T.tries?` · geriausias: ${T.best} / ${T.qs.length}`:''}`),
+      h('b',null,'Ką prisiminti:'),h('ul',{cls:'sumlist'},T.sum.map(x=>h('li',null,x)))),
+    h('button',{cls:'btn big',on:{click:()=>startTest(T.id)}},h('span',{cls:'glyph'},'▶'),h('span',null,T.tries?'Kartoti testą':'Pradėti testą',h('small',null,`${T.qs.length} klausimų su paaiškinimais`))),
+    h('button',{cls:'btn ghost small',on:{click:()=>{if(!testDel){testDel=true;render();return}S.tests=S.tests.filter(x=>x.id!==T.id);testOpen=null;testDel=false;save();render()}}},testDel?'Tikrai ištrinti? Paspausk dar kartą':'Ištrinti testą'));
+  if(photoQs)return out.concat(h('section',{cls:'done'},h('div',{cls:'mascot'},'📝'),h('h1',null,'Tavo užduotys paruoštos!'),h('p',{cls:'muted'},photoQs.length+' užduotys pagal tavo nuotraukas.'),h('button',{cls:'btn',on:{click:()=>{const l=photoQs;photoQs=null;photos=[];startQuiz('photo',null,l)}}},'Peržiūrėti užduotis')));
+  if(photos.length){out.push(h('div',{cls:'pages'},photos.map((p,i)=>{const im=h('img',{alt:`${i+1} puslapis`});im.src=p.url;
+      return h('div',{cls:'page'},im,h('span',null,i+1),photoBusy?null:h('button',{cls:'pagex','aria-label':`Išimti ${i+1} puslapį`,on:{click:()=>{photos.splice(i,1);render()}}},'×'))}),
+    photos.length<MAX_PAGES&&!photoBusy?h('label',{cls:'page add',for:'photo-input'},h('b',null,'+'),'Dar puslapis'):null))}
   else out.push(h('label',{cls:'drop',for:'photo-input'},h('em',null,'📷'),'Paliesk ir nufotografuok vadovėlio ar pratybų puslapį'));
-  if(photoBusy)out.push(h('div',{cls:'row',role:'status'},h('div',{cls:'spin'}),h('b',null,'Mąsto… kuriu panašias užduotis')));
-  else if(photo)out.push(h('div',{cls:'row'},h('label',{cls:'btn ghost small',for:'photo-input'},'Fotografuoti iš naujo'),h('button',{cls:'btn grow',on:{click:makeFromPhoto}},'Sukurti užduotis')));
+  if(photoBusy)out.push(h('div',{cls:'row',role:'status'},h('div',{cls:'spin'}),h('b',null,photoBusy==='test'?'Robotukas skaito puslapius ir ruošia testą… tai gali užtrukti minutę':'Mąsto… kuriu panašias užduotis')));
+  else if(photos.length&&aiOn())out.push(h('div',{cls:'stack'},
+    h('button',{cls:'btn big',on:{click:makeTest}},h('span',{cls:'glyph'},'🎓'),h('span',null,'Ruoštis kontroliniam',h('small',null,'santrauka ir 10 klausimų, išsaugoma'))),
+    h('button',{cls:'btn ghost',on:{click:makeFromPhoto}},'Tik 5 greitos užduotys')));
   if(photoErr)out.push(h('div',{cls:'fb oops'},h('p',null,photoErr)));
-  out.push(h('p',{cls:'muted'},'Robotukas peržiūrės puslapį ir sukurs 5 panašias užduotis su paaiškinimais. Nuotrauka niekur neišsaugoma.'));
+  if(!photoBusy)out.push(h('p',{cls:'muted'},aiOn()?`Nufotografuok iki ${MAX_PAGES} puslapių tos temos, iš kurios bus kontrolinis. Robotukas parašys, ką svarbiausia prisiminti, ir sukurs testą. Nuotraukos niekur neišsaugomos.`:'Robotukas dabar nepasiekiamas, bet išsaugotus testus gali kartoti.'));
+  const L=S.tests||[];
+  if(L.length&&!photos.length&&!photoBusy)out.push(h('section',{cls:'stack'},h('div',{cls:'label'},'Mano testai'),
+    ...L.map(t=>h('button',{cls:'testrow',on:{click:()=>{testOpen=t.id;testDel=false;render()}}},h('span',{'aria-hidden':'true'},'🎓'),
+      h('span',{cls:'grow'},h('b',null,t.title),h('small',null,`${t.d} · ${t.qs.length} klaus.${t.tries?` · geriausias ${t.best}/${t.qs.length}`:' · dar nespręstas'}`)),h('span',{'aria-hidden':'true'},'›')))));
   return out;
 }
 document.getElementById('photo-input').addEventListener('change',e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const f=e.target.files[0];e.target.value='';if(!f||photos.length>=MAX_PAGES)return;
   const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    const url=c.toDataURL('image/jpeg',.85);c.toBlob(blob=>{photo={url,blob,b64:url.split(',')[1]};photoErr='';photoQs=null;if(screen==='photo')render()},'image/jpeg',.85);URL.revokeObjectURL(im.src)};
+    const url=c.toDataURL('image/jpeg',.8);c.toBlob(blob=>{photos.push({url,blob,b64:url.split(',')[1]});photoErr='';photoQs=null;if(screen==='photo')render()},'image/jpeg',.8);URL.revokeObjectURL(im.src)};
   im.onerror=()=>{photoErr='Nepavyko atidaryti nuotraukos. Pabandyk kitą.';render()};im.src=URL.createObjectURL(f);
 });
+const cleanQs=arr=>(Array.isArray(arr)?arr:[]).filter(x=>x&&typeof x.q==='string'&&Array.isArray(x.opts)&&x.opts.length===4&&x.opts[x.a]!=null&&new Set(x.opts.map(String)).size===4)
+  .map(x=>{const o=x.opts.map(v=>String(v).slice(0,140));return {q:x.q.slice(0,400),a:o[x.a],opts:o,expl:String(x.expl||'').slice(0,500)}});
+const photoErrText=e=>e&&e.code==='parse'||e instanceof SyntaxError?'Nepavyko perskaityti puslapių. Nufotografuok ryškiau ir iš arčiau.':e&&e.code==='too_many'?'Per daug nuotraukų vienu kartu – palik mažiau puslapių.':aiError(e);
 async function makeFromPhoto(){
-  photoBusy=true;photoErr='';render();
-  const p=`Nuotraukoje – ${S.grade} klasės mokinio vadovėlio ar pratybų puslapis. Sukurk 5 naujas panašaus tipo ir sunkumo užduotis lietuvių kalba. Grąžink TIK JSON masyvą be jokio kito teksto: [{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"trumpas paaiškinimas"}]. "a" yra teisingo atsakymo indeksas (0–3). Atsakymų variantai trumpi, lygiai 4, tik vienas teisingas.`;
+  photoBusy='quick';photoErr='';render();
+  const p=`Nuotraukose – ${S.grade} klasės mokinio vadovėlio ar pratybų puslapiai (${photos.length}). Sukurk 5 naujas panašaus tipo ir sunkumo užduotis lietuvių kalba. Grąžink TIK JSON masyvą be jokio kito teksto: [{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"trumpas paaiškinimas"}]. "a" yra teisingo atsakymo indeksas (0–3). Atsakymų variantai trumpi, lygiai 4, tik vienas teisingas.`;
   try{
-    const t=await askAI([{role:'user',content:p}],photo);
-    const arr=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));
-    const qs=arr.filter(x=>x&&typeof x.q==='string'&&Array.isArray(x.opts)&&x.opts.length===4&&x.opts[x.a]!=null).slice(0,8).map(x=>{const o=x.opts.map(String);return {t:'photo',q:x.q,a:o[x.a],opts:shuffle(o),expl:String(x.expl||'')}});
+    const t=await askAI([{role:'user',content:p}],photos);
+    const qs=cleanQs(JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))).slice(0,8).map(x=>({t:'photo',q:x.q,a:x.a,opts:shuffle(x.opts),expl:x.expl}));
     if(!qs.length)throw {code:'parse'};photoQs=qs;
-  }catch(e){photoErr=e&&e.code==='parse'||e instanceof SyntaxError?'Nepavyko perskaityti puslapio. Nufotografuok ryškiau ir iš arčiau.':aiError(e)}
+  }catch(e){photoErr=photoErrText(e)}
   photoBusy=false;if(screen==='photo')render();
 }
+async function makeTest(){
+  photoBusy='test';photoErr='';render();
+  const p=`Nuotraukose – ${photos.length} ${S.grade} klasės mokinio vadovėlio ar pratybų puslapiai. Iš šios medžiagos bus kontrolinis darbas – padėk pasiruošti.
+1) Sugalvok trumpą temos pavadinimą (iki 40 ženklų).
+2) Parašyk 4–7 svarbiausius dalykus, kuriuos reikia prisiminti (kiekvienas iki 160 ženklų, paprastais žodžiais, su pavyzdžiu, jei tinka).
+3) Sukurk 10 testo klausimų iš visų puslapių: nuo lengvesnių iki sunkesnių, tikrinančių supratimą, ne tik įsiminimą. Kiekvienam – trumpas paaiškinimas.
+Grąžink TIK JSON objektą be jokio kito teksto: {"title":"...","sum":["..."],"qs":[{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"paaiškinimas"}]}. "a" – teisingo atsakymo indeksas (0–3); lygiai 4 trumpi skirtingi variantai, tik vienas teisingas. Jei nuotraukose nėra mokymosi medžiagos, grąžink {"title":"","sum":[],"qs":[]}.`;
+  try{
+    const t=await askAI([{role:'user',content:p}],photos);
+    const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),qs=cleanQs(o.qs).slice(0,12);
+    if(qs.length<3)throw {code:'parse'};
+    const T={id:Date.now().toString(36),title:String(o.title||'Mano kontrolinis').slice(0,60),d:today(),sum:(Array.isArray(o.sum)?o.sum:[]).map(x=>String(x).slice(0,240)).filter(Boolean).slice(0,8),qs,best:0,tries:0};
+    S.tests=[T].concat(S.tests||[]).slice(0,MAX_TESTS);save();photos=[];testOpen=T.id;testDel=false;
+  }catch(e){photoErr=photoErrText(e)}
+  photoBusy=false;if(screen==='photo')render();
+}
+
 
 function render(){
   document.getElementById('coins').textContent=S.coins;document.getElementById('streak').textContent=ldOf();
