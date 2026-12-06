@@ -210,6 +210,7 @@ p{margin:0}
 .rank.me{border-color:var(--violet);box-shadow:0 4px 0 var(--violet-d)}
 .rank .pos{width:2ch;text-align:center;font-family:var(--display);font-weight:800;font-size:1.2rem;flex:none}
 .rank .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.15rem;color:#fff;flex:none}
+.rank .avh{background:var(--sky2,#DFF3FF);overflow:hidden;display:block;padding:0}.rank .avh svg{width:100%;height:100%;display:block}
 .rank b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank small{color:var(--muted);font-weight:700}
 .rank .val{display:flex;align-items:center;gap:5px;font-family:var(--display);font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;flex:none}
@@ -290,7 +291,7 @@ p{margin:0}
 <div id="app">
   <header id="top">
     <div class="brand">Moki<b>Know</b></div>
-    <div class="pill" title="Serija dienomis"><span class="flame">🔥</span><span id="streak">0</span></div>
+    <div class="pill" title="Savaitės žvaigždės"><span class="flame">⭐</span><span id="streak">0</span></div>
     <div class="pill" title="Taškai"><span class="coin"></span><span id="coins">0</span></div>
   </header>
   <main id="view"></main>
@@ -316,12 +317,13 @@ const today=()=>dstr(Date.now()), yday=()=>dstr(Date.now()-864e5);
 
 /* ---------- state (this phone; the account copy lives on the server) ---------- */
 const KEY='mokiknow-v1', GOAL=10;
-const fresh=()=>({grade:3,coins:0,streak:0,last:'',best:0,days:[],tod:{d:'',n:0},right:0,total:0,mist:[],user:null,subj:'math',world:'city',seenBy:{city:0},aiOk:false,hintOff:false});
+const fresh=()=>({grade:3,coins:0,streak:0,last:'',best:0,days:[],wstars:0,wk:'',tod:{d:'',n:0},right:0,total:0,mist:[],user:null,subj:'math',world:'city',seenBy:{city:0},aiOk:false,hintOff:false});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!S.seenBy)S.seenBy={city:S.seen||0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const curStreak=()=>(S.last===today()||S.last===yday())?S.streak:0;
+const WEEK_GOAL=3,weekStart=()=>{const n=new Date();return dstr(n.getTime()-((n.getDay()+6)%7)*864e5)},weekN=()=>{const a=weekStart(),b=today();return (S.days||[]).filter(d=>d>=a&&d<=b).length};
 const todayN=()=>S.tod&&S.tod.d===today()?S.tod.n:0;
 let screen=S.user?'home':'auth', quiz=null, openTopic=null, timerId=null, chat=[], photo=null, photoQs=null, photoBusy=false, photoErr='';
 let board={rows:null,state:'idle',mode:'coins'}, logoutArmed=false;
@@ -337,8 +339,9 @@ async function api(p){
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
   return r.json();
 }
-const pubState=()=>({coins:S.coins,streak:S.streak,last:S.last,best:S.best,grade:S.grade,right:S.right,total:S.total,stat:S.stat||{}});
+const pubState=()=>({coins:S.coins,streak:S.streak,last:S.last,best:S.best,grade:S.grade,right:S.right,total:S.total,stat:S.stat||{},av:S.av||null});
 function applyServer(st){if(!st)return;
+  if(!S.av&&st.av)S.av=avClean(st.av);
   S.coins=Math.max(S.coins,+st.coins||0);S.best=Math.max(S.best,+st.best||0);S.right=Math.max(S.right,+st.right||0);S.total=Math.max(S.total,+st.total||0);
   if(String(st.last||'')>S.last){S.streak=+st.streak||0;S.last=String(st.last)}
   if(+st.grade>=1&&+st.grade<=8)S.grade=+st.grade;
@@ -2068,6 +2071,13 @@ const AV_OPT={
 function avNext(){let b=null;for(const k in AV_OPT)for(const o of AV_OPT[k])if(o[2]&&o[2]>S.coins&&(!b||o[2]<b.o[2]))b={k,o};return b}
 function avUnlocked(from,to){const r=[];for(const k in AV_OPT)for(const o of AV_OPT[k])if(o[2]&&o[2]>from&&o[2]<=to)r.push({k,o});return r}
 const avStar=(x,y,r,f,cls)=>{const p=[];for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,q=k%2?r*.45:r;p.push((x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1))}return `<polygon${cls?` class="${cls}"`:''} points="${p.join(' ')}" fill="${f}"/>`};
+/* avataras iš serverio: paliekamos tik žinomos reikšmės (kitų vaikų duomenys lyderių lentelėje) */
+function avClean(v){if(!v||typeof v!=='object')return null;const o={};
+  for(const k of ['hair','eyes','mouth','top','acc','pet'])if(AV_OPT[k].some(x=>x[0]===v[k]))o[k]=v[k];
+  for(const [k,L] of [['skin',AV_SKIN],['hairC',AV_HAIRC],['topC',AV_TOPC]]){const n=Math.floor(Number(v[k]));if(n>=0&&n<L.length)o[k]=n}
+  return Object.keys(o).length?o:null}
+/* lyderių lentelei – tik galva ir priedai */
+const avHead=a=>{const d=document.createElement('span');d.className='av avh';d.innerHTML=`<svg viewBox="4 -8 56 56" aria-hidden="true">${avInner(a)}</svg>`;return d};
 const AV_DEF={skin:1,hair:'short',hairC:0,eyes:'dot',mouth:'smile',top:'tee',topC:5,acc:'none',pet:'none'};
 /* augintinis auga kartu su taškais: mažylis (<100), paauglys (<400), užaugęs */
 const petStage=()=>S.coins<100?0:S.coins<400?1:2;
@@ -2270,7 +2280,7 @@ function tick(){if(!quiz)return;const left=Math.max(0,Math.ceil((quiz.end-Date.n
 function reward(n){
   S.coins+=n;quiz.earned+=n;const d=today();
   if(!S.tod||S.tod.d!==d)S.tod={d,n:0};S.tod.n++;
-  if(S.last!==d){S.streak=S.last===yday()?S.streak+1:1;S.last=d;S.best=Math.max(S.best,S.streak);S.days=(S.days||[]).concat(d).slice(-40)}
+  if(S.last!==d){S.streak=S.last===yday()?S.streak+1:1;S.last=d;S.best=Math.max(S.best,S.streak);S.days=(S.days||[]).concat(d).slice(-40);const wk=weekStart();if(weekN()>=WEEK_GOAL&&S.wk!==wk){S.wk=wk;S.wstars=(S.wstars||0)+1;quiz.star=true}}
 }
 function answer(opt){
   const q=quiz.list[quiz.i];if(quiz.picked!=null)return;
@@ -2357,7 +2367,7 @@ function dqToday(){
 function dqText(x){const tp=x.tid&&TOPICS.find(y=>y.id===x.tid);
   return x.k==='subj'?`Teisingai atsakyk į ${x.goal} klausimus: ${SUBJ[x.s]}`:x.k==='topic'?`${x.goal} teisingi atsakymai temoje „${tp?tp.n:'?'}“`
     :x.k==='game'?`Žaidime per 60 s atsakyk teisingai į ${x.goal}`:x.k==='run'?`Atsakyk teisingai ${x.goal} kartus iš eilės`:x.k==='quiz'?'Treniruotėje surink bent 9 iš 10':`Ištaisyk ${x.goal} klaidas`}
-function dqIcon(x){return {subj:'📚',topic:'🎯',game:'⚡',run:'🔥',quiz:'🏅',mist:'🛠️'}[x.k]}
+function dqIcon(x){return {subj:'📚',topic:'🎯',game:'⚡',run:'🚀',quiz:'🏅',mist:'🛠️'}[x.k]}
 function dqStart(x){const tp=x.tid&&TOPICS.find(y=>y.id===x.tid);
   if(x.k==='subj'){S.subj=x.s;save();startQuiz('quiz',null)}
   else if(x.k==='topic'&&tp){S.subj=tp.s;save();startQuiz('quiz',tp.id)}
@@ -2387,10 +2397,10 @@ function dqCard(){const D=dqToday(),n=D.list.filter(x=>x.done).length;
     h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},D.bonus?'Visos užduotys įvykdytos! Rytoj lauks naujos.':`Įvykdyk visas tris ir gausi dar +${DQ_BONUS} tšk.`));
 }
 function streakCard(){
-  const st=curStreak(),n=todayN(),now=new Date(),dow=(now.getDay()+6)%7,days=S.days||[];
+  const w=weekN(),n=todayN(),now=new Date(),dow=(now.getDay()+6)%7,days=S.days||[],got=S.wk===weekStart();
   return h('section',{cls:'card streak'},
-    h('div',{cls:'row'},h('div',{cls:'big-n'},'🔥 '+st),h('div',{cls:'grow'},h('b',null,st===1?'diena iš eilės':'dienos iš eilės'),h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},S.last===today()?'Šiandien serija pratęsta. Rekordas: '+S.best:st?'Išspręsk bent vieną užduotį, kad serija nenutrūktų.':'Pradėk seriją šiandien. Rekordas: '+S.best))),
-    h('div',{cls:'week'},['Pr','An','Tr','Kt','Pn','Št','Sk'].map((l,i)=>{const d=dstr(now.getTime()+(i-dow)*864e5),on=days.includes(d);return h('span',null,h('i',{cls:(on?'on ':'')+(i===dow?'now':'')},on?'🔥':''),l)})),
+    h('div',{cls:'row'},h('div',{cls:'big-n'},'⭐ '+(S.wstars||0)),h('div',{cls:'grow'},h('b',null,'Savaitės sodas'),h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},got?'Šios savaitės žvaigždė jau tavo! Gėlės auga toliau.':w?`Dar ${WEEK_GOAL-w} ${WEEK_GOAL-w===1?'diena':'dienos'} mokymosi šią savaitę – ir gausi žvaigždę.`:`Mokykis ${WEEK_GOAL} dienas per savaitę – gausi žvaigždę. Kurias dienas – renkiesi pats.`))),
+    h('div',{cls:'week'},['Pr','An','Tr','Kt','Pn','Št','Sk'].map((l,i)=>{const d=dstr(now.getTime()+(i-dow)*864e5),on=days.includes(d);return h('span',null,h('i',{cls:(on?'on ':'')+(i===dow?'now':'')},on?['🌷','🌻','🌼','🌸','🌺','🪻','🌹'][i]:i<dow?'':'🌱'),l)})),
     h('div',{cls:'row'},h('div',{cls:'bar','aria-label':'Dienos tikslas'},h('i',{style:`width:${Math.min(100,100*n/GOAL)}%`})),h('b',{style:'font-variant-numeric:tabular-nums'},`${Math.min(n,GOAL)} / ${GOAL}`)),
     h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},n>=GOAL?'Dienos tikslas pasiektas!':'Dienos tikslas: 10 teisingų atsakymų'));
 }
@@ -2419,7 +2429,7 @@ function vParent(){
       weak.length?h('ul',{cls:'plist'},weak.slice(0,6).map(t=>h('li',null,`${t.n} (${SUBJ[t.s||'math']}) – ${Math.round(100*tAcc(t.id))} %`))):h('p',{cls:'muted'},'Silpnų temų nerasta (vertinama pagal paskutinius 10 atsakymų temoje).'),
       weak.length?h('p',{cls:'muted'},'Programėlė šias temas jau siūlo dažniau: mišrioje treniruotėje ir pradžios ekrane „Verta pakartoti“.'):null),
     strong.length?h('div',{cls:'card stack'},h('b',null,'Sekasi puikiai'),h('ul',{cls:'plist'},strong.slice(0,6).map(t=>h('li',null,`${t.n} – ${Math.round(100*tAcc(t.id))} %`)))):null,
-    h('div',{cls:'card stack'},h('b',null,'Kita'),h('p',null,`Laukiančios klaidos: ${S.mist.length}. Dabartinė serija: ${curStreak()} d., rekordas: ${S.best||0} d. Iš viso taškų: ${S.coins}.`))];
+    h('div',{cls:'card stack'},h('b',null,'Kita'),h('p',null,`Laukiančios klaidos: ${S.mist.length}. Mokymosi dienų šią savaitę: ${weekN()}, savaitės žvaigždžių: ${S.wstars||0}. Iš viso taškų: ${S.coins}.`))];
 }
 function vHome(){
   const acc=S.total?Math.round(100*S.right/S.total):0,nx=planOf(curWorld())[doneIn(curWorld(),S.coins)];
@@ -2463,7 +2473,7 @@ function vQuiz(){
     const n=quiz.mode==='game'?quiz.i+(quiz.picked!=null?1:0):quiz.list.length, great=quiz.ok>=n*0.7, nb=doneIn(curWorld(),S.coins)-quiz.b0,newAcc=avUnlocked(quiz.c0||S.coins,S.coins);
     return [h('section',{cls:'done'},robot(),h('h1',null,great?'Šauniai padirbėjai!':'Gera pradžia, pabandyk dar!'),
       h('div',{cls:'score'},quiz.mode==='game'?quiz.ok:`${quiz.ok} / ${n}`),h('p',{cls:'muted'},quiz.mode==='game'?'teisingi atsakymai per 60 sekundžių':'teisingi atsakymai'),
-      h('div',{cls:'row wrap',style:'justify-content:center'},h('div',{cls:'pill'},h('span',{cls:'coin'}),'+'+quiz.earned+' taškų'),h('div',{cls:'pill'},h('span',{cls:'flame'},'🔥'),curStreak()+' d. serija')),
+      h('div',{cls:'row wrap',style:'justify-content:center'},h('div',{cls:'pill'},h('span',{cls:'coin'}),'+'+quiz.earned+' taškų'),quiz.star?h('div',{cls:'pill'},h('span',{cls:'flame'},'⭐'),'Savaitės žvaigždė!'):h('div',{cls:'pill'},h('span',{cls:'flame'},'🌷'),weekN()+' / '+WEEK_GOAL+' d. šią savaitę')),
       nb>0?h('button',{cls:'btn sun',on:{click:()=>go('grow')}},curWorld()==='lt'?(nb===1?'Žemėlapyje atrasta nauja vieta! Pažiūrėti':`Žemėlapyje atrasta naujų vietų: ${nb}. Pažiūrėti`):nb===1?'Tavo pasaulyje atsirado naujas objektas! Pažiūrėti':`Tavo pasaulyje atsirado naujų objektų: ${nb}. Pažiūrėti`):null,
       quiz.dq?h('div',{cls:'card stack dq'},h('b',null,quiz.dqAll?`Visos dienos užduotys įvykdytos! Premija +${DQ_BONUS} tšk.`:'Dienos užduotis įvykdyta!'),...quiz.dq.map(x=>h('div',{cls:'row'},h('span',{'aria-hidden':'true'},'✅'),h('span',{cls:'grow'},dqText(x)),h('b',null,`+${x.r}`)))):null,
       newAcc.length?h('button',{cls:'gift',on:{click:()=>openAvatar('home')}},avEl(Object.assign(avOf(),{[newAcc[0].k]:newAcc[0].o[0]}),''),h('span',null,h('b',null,newAcc.length>1?`Atrakinai ${newAcc.length} avataro priedus!`:`Atrakinai: ${newAcc[0].o[1]}!`),h('small',null,'Paspausk ir pasipuošk'))):null,
@@ -2530,17 +2540,16 @@ function vGrow(){
 }
 const AVC=['#FF6BA6','#7357F6','#10BFA3','#FF8A4C','#4AA8FF','#D49500'];
 function rankRow(r,i,me){
-  const st=(r.last===today()||r.last===yday())?(+r.streak||0):0,nm=String(r.name||'?');let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.codePointAt(0))%997;
+  const nm=String(r.name||'?');let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.codePointAt(0))%997;
   return h('div',{cls:'rank'+(me?' me':'')},h('span',{cls:'pos'},['🥇','🥈','🥉'][i]||String(i+1)),
-    h('span',{cls:'av',style:`background:${AVC[hsh%AVC.length]}`},nm.slice(0,1).toUpperCase()),
+    (me?avOf():avClean(r.av))?avHead(me?avOf():avClean(r.av)):h('span',{cls:'av',style:`background:${AVC[hsh%AVC.length]}`},nm.slice(0,1).toUpperCase()),
     h('span',{cls:'grow'},h('b',null,nm+(me?' (tu)':'')),h('small',null,`${+r.grade||'?'} kl. · pastatyta: ${builtCount(+r.coins||0)}`)),
-    board.mode==='coins'?h('span',{cls:'val'},h('span',{cls:'coin s'}),String(+r.coins||0)):h('span',{cls:'val'},'🔥 '+st));
+    h('span',{cls:'val'},h('span',{cls:'coin s'}),String(+r.coins||0)));
 }
 function vBoard(){
   const meName=S.user?S.user.name:'',mine={name:meName||'Tu',coins:S.coins,streak:S.streak,last:S.last,grade:S.grade};
-  const out=[h('h1',null,'Lyderiai'),
-    h('div',{cls:'seg'},h('button',{'aria-pressed':String(board.mode==='coins'),on:{click:()=>{board.mode='coins';render()}}},'Taškai'),h('button',{'aria-pressed':String(board.mode==='streak'),on:{click:()=>{board.mode='streak';render()}}},'Serija'))];
-  const val=r=>board.mode==='coins'?(+r.coins||0):((r.last===today()||r.last===yday())?(+r.streak||0):0);
+  const out=[h('h1',null,'Lyderiai')];
+  const val=r=>+r.coins||0;
   if(board.state==='loading')out.push(h('div',{cls:'row',role:'status'},h('div',{cls:'spin'}),h('b',null,'Kraunama lentelė…')));
   else if(board.state==='err')out.push(h('div',{cls:'fb oops'},h('p',null,'Nepavyko pasiekti serverio.'),h('button',{cls:'btn small ghost',on:{click:()=>{loadBoard();render()}}},'Bandyti dar kartą')),rankRow(mine,0,true));
   else{
@@ -2610,7 +2619,7 @@ async function makeFromPhoto(){
 }
 
 function render(){
-  document.getElementById('coins').textContent=S.coins;document.getElementById('streak').textContent=curStreak();
+  document.getElementById('coins').textContent=S.coins;document.getElementById('streak').textContent=S.wstars||0;
   const v={auth:vAuth,home:vHome,topics:vTopics,quiz:vQuiz,mist:vMist,grow:vGrow,avatar:vAvatar,parent:vParent,board:vBoard,bot:vBot,photo:vPhoto}[screen]();
   const view=document.getElementById('view');view.replaceChildren(...v.filter(Boolean));if(screen!=='bot')view.scrollTop=0;else view.scrollTop=view.scrollHeight;
   renderTabs();
