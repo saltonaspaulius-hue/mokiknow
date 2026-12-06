@@ -2957,6 +2957,8 @@ function render(){
 }
 render();
 syncNow();
+/* svečias neturi sync – robotuko būseną (Pasikartoti, Robotas) paklausiame serverio paleidus */
+if(hasBackend()&&!(S.user&&S.user.token))api({action:'board'}).then(r=>{if(r&&r.ai!=null&&!!r.ai!==S.aiOk){S.aiOk=!!r.ai;save();if(screen!=='quiz'&&screen!=='bot')render()}}).catch(()=>{});
 if(standalone()&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 
