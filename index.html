@@ -97,6 +97,8 @@ p{margin:0}
 .week i.now{border-color:var(--violet);border-width:3px}
 .globebox{display:grid;place-items:center;margin:-4px 0}.globe{display:block;touch-action:pan-y;cursor:grab;max-width:100%}
 .tripnow{text-align:center;font-family:var(--display);font-weight:800;font-size:1.15rem}
+.fact{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px 12px;text-align:left}
+.fact .factflag{font-size:2.2rem;line-height:1}.fact b{display:block;font-family:var(--display);font-size:1.05rem}.fact small{display:block;color:var(--muted);font-weight:700}.fact p{margin:4px 0 0;line-height:1.35;font-size:.92rem}
 .trophy{font-weight:800;font-size:1.3rem;white-space:nowrap}
 .week i.next{border-style:dashed;color:var(--muted);font-weight:800}
 .trip i{font-size:1.25rem}
@@ -423,6 +425,159 @@ function globeEl(n,size){
 /* tas pats gaublys tarp perpiešimų – kad nesisuktų iš naujo kaskart, kai perpiešiamas ekranas */
 let globeCache={k:'',el:null};
 function homeGlobe(){const n=ldOf(),k=n+':'+(window.innerWidth>480);if(globeCache.k!==k)globeCache={k,el:globeEl(n,window.innerWidth>480?260:230)};globeCache.el.start();return globeCache.el}
+/* Trumpas aprašymas apie kiekvieną kelionės šalį: sostinė ir vienas įdomus faktas vaikui. Lietuvai – po faktą kiekvienam ratui. */
+const TRIP_FACTS=Object.fromEntries(`LV|Ryga|Latvija – mūsų kaimynė šiaurėje. Daugiau nei pusę jos ploto dengia miškai.
+EE|Talinas|Estijai priklauso daugiau nei 2000 salų Baltijos jūroje.
+FI|Helsinkis|Suomija vadinama tūkstančio ežerų šalimi, nors ežerų ten net per 180 000.
+SE|Stokholmas|Švedijos šiaurėje kas žiemą pastatomas viešbutis iš ledo ir sniego.
+NO|Oslas|Norvegijos pakrantėje daug fjordų – siaurų ir gilių jūros įlankų tarp kalnų.
+IS|Reikjavikas|Islandijoje daug ugnikalnių ir geizerių – karštas vanduo trykšta tiesiai iš žemės.
+DK|Kopenhaga|Danijoje sugalvotos LEGO kaladėlės.
+DE|Berlynas|Vokietijoje yra tūkstančiai pilių, o kai kurios atrodo lyg iš pasakos.
+PL|Varšuva|Lenkijoje gimė mokslininkė Marija Sklodovska-Kiuri, du kartus laimėjusi Nobelio premiją.
+CZ|Praha|Prahoje veikia astronominis laikrodis, kuriam daugiau nei 600 metų.
+AT|Viena|Austrijoje gimė garsus kompozitorius Volfgangas Amadėjus Mocartas.
+CH|Bernas|Šveicarija garsėja Alpių kalnais, šokoladu ir sūriu su skylutėmis.
+FR|Paryžius|Paryžiuje stovi Eifelio bokštas – jis aukštesnis nei 300 metrų.
+BE|Briuselis|Belgija garsi vafliais, šokoladu ir komiksais.
+NL|Amsterdamas|Nyderlanduose dviračių daugiau nei žmonių, o dalis žemės yra žemiau jūros lygio.
+GB|Londonas|Londone stovi garsus laikrodžio bokštas su didžiuliu varpu Big Benu.
+IE|Dublinas|Airija vadinama Smaragdine sala, nes jos pievos visus metus žalios.
+ES|Madridas|Barselonoje statoma Sagrada Familija – bažnyčia, kurią stato jau daugiau nei 140 metų.
+PT|Lisabona|Iš Portugalijos išplaukė jūrininkai, pirmieji atradę jūrų kelią į Indiją.
+IT|Roma|Romoje stovi Koliziejus – arena, pastatyta beveik prieš 2000 metų.
+GR|Atėnai|Graikijoje prasidėjo olimpinės žaidynės.
+HR|Zagrebas|Kroatijos pakrantėje yra daugiau nei tūkstantis salų.
+HU|Budapeštas|Vengras Ernė Rubikas išrado garsųjį galvosūkį – Rubiko kubą.
+TR|Ankara|Turkijos didžiausias miestas Stambulas yra iš karto dviejuose žemynuose – Europoje ir Azijoje.
+EG|Kairas|Egipte stovi piramidės, pastatytos daugiau nei prieš 4000 metų.
+MA|Rabatas|Maroke stūkso Atlaso kalnai, o už jų prasideda Sacharos dykuma.
+KE|Nairobis|Kenijos savanose gyvena liūtai, žirafos, zebrai ir drambliai.
+ZA|Pretorija|Pietų Afrika turi net tris sostines ir 12 oficialių kalbų.
+MG|Antananarivas|Madagaskare gyvena lemūrai – gamtoje jų nėra niekur kitur.
+IN|Naujasis Delis|Indijoje stovi Tadž Mahalas – baltojo marmuro kapavietė, panaši į rūmus.
+NP|Katmandu|Nepale yra Everestas – aukščiausias pasaulio kalnas (8849 m).
+TH|Bankokas|Tailande dramblys yra šalies simbolis.
+VN|Hanojus|Vietnamo Halongo įlankoje iš jūros kyla tūkstančiai uolų ir salelių.
+CN|Pekinas|Kinijoje yra Didžioji kinų siena – vienas ilgiausių kada nors pastatytų statinių.
+MN|Ulan Batoras|Mongolijoje daug klajoklių, gyvenančių apvaliose palapinėse – jurtose.
+KR|Seulas|Pietų Korėja garsi greitu internetu ir korėjietiška pop muzika.
+JP|Tokijas|Japonijoje važinėja greitieji traukiniai šinkansenai, lekiantys daugiau nei 300 km/h.
+PH|Manila|Filipinai – valstybė, kurią sudaro daugiau nei 7000 salų.
+ID|Džakarta|Indonezija – didžiausia salų valstybė pasaulyje. Čia gyvena milžiniški Komodo varanai.
+AU|Kanbera|Australijoje gyvena kengūros ir koalos, o prie krantų driekiasi Didysis barjerinis rifas.
+NZ|Velingtonas|Naujosios Zelandijos simbolis – neskraidantis paukštis kivis.
+FJ|Suva|Fidžį sudaro daugiau nei 300 salų Ramiajame vandenyne.
+CL|Santjagas|Čilė – labai ilga ir siaura šalis. Joje yra viena sausiausių pasaulio dykumų – Atakama.
+AR|Buenos Airės|Argentinoje gimė tango šokis.
+BR|Brazilija|Brazilijoje auga didžiausias pasaulio atogrąžų miškas – Amazonės džiunglės.
+PE|Lima|Peru kalnuose yra senovinis inkų miestas Maču Pikču.
+CO|Bogota|Kolumbijoje gyvena daugiau paukščių rūšių nei bet kurioje kitoje šalyje.
+MX|Meksikas|Meksikoje stovi senovinės majų ir actekų piramidės.
+CU|Havana|Kuboje gyvena mažiausias pasaulio paukštis – bitinis kolibris.
+US|Vašingtonas|JAV sudaro 50 valstijų, o Niujorke stovi Laisvės statula.
+CA|Otava|Kanados vėliavoje – klevo lapas, o ežerų šalyje daugiau nei bet kur kitur.
+GL|Nūkas|Grenlandija – didžiausia pasaulio sala, beveik visa padengta ledu.
+UA|Kyjivas|Ukraina garsėja plačiais kviečių ir saulėgrąžų laukais – tokių spalvų ir jos vėliava.
+MD|Kišiniovas|Moldova – nedidelė šalis tarp Rumunijos ir Ukrainos, garsi derlingomis žemėmis ir sodais.
+RO|Bukareštas|Rumunijoje stovi Brano pilis, dar vadinama Drakulos pilimi.
+BG|Sofija|Bulgarijoje auginamos rožės, iš kurių gaminamas rožių aliejus kvepalams.
+RS|Belgradas|Belgrade susitinka dvi didelės upės – Dunojus ir Sava.
+SI|Liubliana|Slovėnijoje yra Bledo ežeras su mažyte sala ir bažnytėle pačiame viduryje.
+SK|Bratislava|Slovakijoje gausu pilių ir urvų, o Tatrų kalnuose gyvena lokiai.
+LU|Liuksemburgas|Liuksemburgas – viena mažiausių Europos šalių, joje kalbama trimis kalbomis.
+MC|Monakas|Monakas – antra mažiausia valstybė pasaulyje.
+AD|Andora la Vela|Andora įsikūrusi aukštai Pirėnų kalnuose tarp Ispanijos ir Prancūzijos.
+MT|Valeta|Maltoje stovi akmeninės šventyklos, senesnės už Egipto piramides.
+CY|Nikosija|Pagal graikų mitus, prie Kipro krantų iš jūros putų gimė deivė Afroditė.
+AL|Tirana|Albanijos vėliavoje pavaizduotas juodas dvigalvis erelis.
+ME|Podgorica|Juodkalnijos pavadinimas kilęs nuo tamsiais miškais apaugusių kalnų.
+BA|Sarajevas|Mostaro mieste stovi senas akmeninis tiltas, nuo kurio drąsuoliai šoka į upę.
+MK|Skopjė|Šiaurės Makedonijoje yra Ochrido ežeras – vienas seniausių Europos ežerų.
+GE|Tbilisis|Gruzija turi savo raidyną – gruziniškos raidės atrodo lyg garbanėlės.
+AM|Jerevanas|Armėnija pirmoji pasaulyje paskelbė krikščionybę valstybės religija – 301 metais.
+AZ|Baku|Azerbaidžanas vadinamas ugnies šalimi – kai kur iš žemės nuolat veržiasi liepsnos.
+KZ|Astana|Kazachstane yra Baikonūras – iš čia į kosmosą pakilo pirmasis žmogus Jurijus Gagarinas.
+UZ|Taškentas|Uzbekistano miestai Samarkandas ir Bucharas buvo svarbios senojo Šilko kelio stotelės.
+JO|Amanas|Jordanijoje yra Petra – senovinis miestas, iškaltas rausvose uolose.
+SA|Rijadas|Saudo Arabijoje plyti viena didžiausių smėlio dykumų – Rub al Chalis.
+QA|Doha|Katare 2022 metais vyko pasaulio futbolo čempionatas.
+AE|Abu Dabis|Dubajuje stovi aukščiausias pasaulio pastatas – Burdž Chalifa (828 m).
+OM|Maskatas|Omano kalnuose ir dykumose gyvena retos antilopės oriksai.
+MV|Malė|Maldyvai – žemiausia pasaulio šalis: dauguma salų iškilusios vos metrą virš jūros.
+LK|Šri Džajavardenapura Kotė|Šri Lanka garsėja arbata ir drambliais.
+BD|Daka|Bangladeše auga didžiausias mangrovių miškas, kuriame gyvena Bengalijos tigrai.
+BT|Timpu|Butane matuojama ne tik šalies gerovė, bet ir žmonių laimė.
+MM|Neipjidas|Mianmaro Bagano lygumoje stovi tūkstančiai senovinių šventyklų.
+LA|Vientianas|Laosas – vienintelė Pietryčių Azijos šalis, neturinti jūros.
+KH|Pnompenis|Kambodžoje stovi Angkor Vatas – didžiausia šventykla pasaulyje.
+MY|Kuala Lumpūras|Malaizijoje stovi Petronas bokštai dvyniai, sujungti tiltu aukštai ore.
+SG|Singapūras|Singapūras – miestas valstybė. Jo simbolis – liūtas su žuvies uodega.
+PG|Port Morsbis|Papua Naujojoje Gvinėjoje kalbama daugiau nei 800 kalbų!
+VU|Port Vila|Vanuatu saloje yra veikiantis ugnikalnis, prie kurio krašto galima pamatyti lavą.
+TO|Nukualofa|Tonga – vienintelė karalystė Ramiajame vandenyne.
+WS|Apija|Samoa viena pirmųjų pasaulyje sutinka naują dieną.
+EC|Kitas|Ekvadoro vardas reiškia „pusiaujas“. Jam priklauso Galapagų salos su milžiniškais vėžliais.
+BO|Sukrė|Bolivijoje yra didžiausia pasaulio druskos lyguma – Salar de Uyuni.
+PY|Asunsjonas|Paragvajuje kalbama dviem kalbomis – ispanų ir senąja indėnų gvaranių.
+UY|Montevidėjas|Urugvajus laimėjo pirmąjį pasaulio futbolo čempionatą 1930 metais.
+VE|Karakasas|Venesueloje yra aukščiausias pasaulio krioklys – Andželo krioklys (979 m).
+PA|Panama|Panamos kanalu laivai plaukia iš Atlanto į Ramųjį vandenyną.
+CR|San Chosė|Kosta Rika neturi kariuomenės, o jos miškuose gyvena tinginiai.
+JM|Kingstonas|Jamaikoje gimė greičiausias pasaulio bėgikas Useinas Boltas.
+BS|Nasau|Bahamose yra paplūdimys, kur jūroje plaukioja kiaulės!
+TN|Tunisas|Tunise kadaise stovėjo garsus senovės miestas Kartagina.
+DZ|Alžyras|Alžyras – didžiausia Afrikos šalis, didžiąją jos dalį užima Sachara.
+SN|Dakaras|Senegale yra rožinis ežeras Retba.
+CV|Praja|Žaliojo Kyšulio salos iškilo iš ugnikalnių Atlanto vandenyne.
+GH|Akra|Gana – viena didžiausių kakavos pupelių augintojų pasaulyje. Iš jų gaminamas šokoladas.
+NG|Abudža|Nigerijoje gyvena daugiausia žmonių visoje Afrikoje.
+CM|Jaundė|Kamerūnas vadinamas „Afrika mažyte“, nes jame yra ir kalnų, ir džiunglių, ir savanų.
+ET|Adis Abeba|Manoma, kad kavos pupelės pirmiausia buvo atrastos Etiopijoje.
+UG|Kampala|Ugandoje iš Viktorijos ežero išteka Nilas – viena ilgiausių pasaulio upių.
+RW|Kigalis|Ruandos kalnų miškuose gyvena kalnų gorilos.
+TZ|Dodoma|Tanzanijoje stūkso Kilimandžaras – aukščiausias Afrikos kalnas.
+SC|Viktorija|Seišeliuose gyvena milžiniški vėžliai, galintys gyventi daugiau nei 100 metų.
+MU|Port Luisas|Mauricijuje kadaise gyveno neskraidantis paukštis dodo.
+MZ|Maputas|Mozambiko pakrantėje plaukioja banginiai ir delfinai.
+ZW|Hararė|Zimbabvės ir Zambijos pasienyje krenta didžiulis Viktorijos krioklys.
+ZM|Lusaka|Zambijoje teka Zambezės upė, kurioje gyvena begemotai ir krokodilai.
+BW|Gaboronas|Botsvanoje gyvena daugiausia dramblių pasaulyje.
+NA|Vindhukas|Namibijos dykumoje stūkso vienos aukščiausių pasaulio smėlio kopų.
+LB|Beirutas|Libano vėliavoje pavaizduotas kedras – šalies simbolis.
+KW|Kuveitas|Kuveite vasarą būna labai karšta – kartais daugiau nei 50 laipsnių.
+BH|Manama|Bahreinas – salų valstybė Persijos įlankoje, kadaise garsėjusi perlais.
+TM|Ašchabadas|Turkmėnistano dykumoje jau daugiau nei 50 metų dega dujų krateris „Pragaro vartai“.
+TJ|Dušanbė|Beveik visą Tadžikistaną dengia aukšti kalnai.
+KG|Biškekas|Kirgizijoje yra didelis kalnų ežeras Isyk Kulis, kuris niekada neužšąla.
+PK|Islamabadas|Pakistane stūkso K2 – antras pagal aukštį pasaulio kalnas.
+BN|Bandar Seri Begavanas|Brunėjuje yra kaimas, pastatytas ant polių tiesiai vandenyje.
+TL|Dilis|Rytų Timoras – viena jauniausių pasaulio valstybių, nepriklausoma nuo 2002 metų.
+PW|Ngerulmudas|Palau yra ežeras su tūkstančiais medūzų, kurios beveik negelia.
+FM|Palikyras|Mikronezijoje kadaise mokėta akmeniniais pinigais – dideliais akmens ratais.
+MH|Madžuras|Maršalo Salos – žiedo formos koralų salos, vadinamos atolais.
+KI|Tarava|Kiribatis – vienintelė šalis, esanti visuose keturiuose Žemės pusrutuliuose.
+NR|Jarenas|Nauru – mažiausia salų valstybė: visą salą galima apeiti per kelias valandas.
+TV|Funafutis|Tuvalu – viena mažiausių šalių pasaulyje. Jos salos labai žemos.
+SB|Honiara|Saliamono Salas sudaro beveik tūkstantis salų.
+GY|Džordžtaunas|Gajanoje krenta Kaietūro krioklys – vienas galingiausių pasaulyje.
+SR|Paramaribas|Surinamas – mažiausia Pietų Amerikos šalis, beveik visa padengta atogrąžų mišku.
+TT|Port of Speinas|Trinidade ir Tobage sugalvotas muzikos instrumentas – plieninis būgnas.
+BB|Bridžtaunas|Barbadoso paplūdimiuose kiaušinius deda jūros vėžliai.
+DO|Santo Domingas|Santo Domingas – seniausias europiečių įkurtas miestas Amerikoje.
+BZ|Belmopanas|Belize yra Didžioji mėlynoji duobė – milžiniška apvali povandeninė įduba.
+GT|Gvatemala|Gvatemalos džiunglėse stūkso senovinis majų miestas Tikalis.
+SV|San Salvadoras|Salvadoras – mažiausia Centrinės Amerikos šalis, vadinama ugnikalnių šalimi.
+HN|Tegusigalpa|Prie Hondūro krantų driekiasi antras pagal dydį pasaulio koralų rifas.
+NI|Managva|Nikaragvos ežere gyvena rykliai, galintys plaukioti gėlame vandenyje.
+SM|San Marinas|San Marinas – viena seniausių pasaulio respublikų, įkurta 301 metais.
+VA|Vatikanas|Vatikanas – mažiausia valstybė pasaulyje. Joje gyvena popiežius.
+LI|Vaducas|Lichtenšteinas – maža kalnų šalis, gaminanti labai daug dirbtinių dantų.`.split('\n').map(l=>{const [c,cap,f]=l.split('|');return [c,{cap,f}]}));
+const LT_FACTS=['Lietuvos vardas pirmą kartą paminėtas 1009 metais – daugiau nei prieš tūkstantį metų.',
+  'Netoli Vilniaus yra geografinis Europos centras.',
+  'Kuršių nerijoje stūkso vienos aukščiausių judančių smėlio kopų Europoje.'];
+const tripFact=t=>t.c==='LT'?{cap:'Vilnius',f:'Sveikas sugrįžęs namo! '+LT_FACTS[(t.round-1)%LT_FACTS.length]}:TRIP_FACTS[t.c]||null;
+const factCard=t=>{const x=tripFact(t);return x?h('div',{cls:'fact'},h('span',{cls:'factflag','aria-hidden':'true'},t.f),h('div',null,h('b',null,t.n),h('small',null,'Sostinė: '+x.cap),h('p',null,x.f))):null};
 const todayN=()=>S.tod&&S.tod.d===today()?S.tod.n:0;
 let screen=S.user?'home':'auth', quiz=null, openTopic=null, timerId=null, chat=[], photo=null, photoQs=null, photoBusy=false, photoErr='';
 let board={rows:null,state:'idle',mode:'coins'}, logoutArmed=false;
@@ -2505,6 +2660,7 @@ function streakCard(){
     h('div',{cls:'globebox'},homeGlobe()),
     h('div',{cls:'tripnow'},
       here&&cur?(cur.home?`🏠 Grįžai namo į Lietuvą! Rytoj – naujas ratas.`:`Šiandien atkeliavai: ${cur.f} ${cur.n}!`):where?`Dabar esi: ${where.f} ${where.n}`:'Tavo kelionė prasideda Lietuvoje 🏠'),
+    where?factCard(where):null,
     h('div',{cls:'muted',style:'font-size:.82rem;font-weight:700;text-align:center'},here?'Rytoj išspręsk užduotį – ir keliausi toliau. Kur? Paslaptis!':'Išspręsk užduotį – ir nukeliausi į naują šalį. Kur? Paslaptis!'),
     h('div',{cls:'row'},h('div',{cls:'bar','aria-label':'Dienos tikslas'},h('i',{style:`width:${Math.min(100,100*n/GOAL)}%`})),h('b',{style:'font-variant-numeric:tabular-nums'},`${Math.min(n,GOAL)} / ${GOAL}`)),
     h('div',{cls:'muted',style:'font-size:.85rem;font-weight:700'},n>=GOAL?'Dienos tikslas pasiektas!':'Dienos tikslas: 10 teisingų atsakymų'));
@@ -2597,6 +2753,7 @@ function vQuiz(){
     return [h('section',{cls:'done'},robot(),h('h1',null,great?'Šauniai padirbėjai!':'Gera pradžia, pabandyk dar!'),
       h('div',{cls:'score'},quiz.mode==='game'?quiz.ok:`${quiz.ok} / ${n}`),h('p',{cls:'muted'},quiz.mode==='game'?'teisingi atsakymai per 60 sekundžių':'teisingi atsakymai'),
       h('div',{cls:'row wrap',style:'justify-content:center'},h('div',{cls:'pill'},h('span',{cls:'coin'}),'+'+quiz.earned+' taškų'),quiz.country?h('div',{cls:'pill'},h('span',{cls:'flame'},tripAt(quiz.country).f),(quiz.home?'Grįžai namo: ':'Nauja šalis: ')+tripAt(quiz.country).n+'!'):h('div',{cls:'pill'},h('span',{cls:'flame'},'🌍'),ldOf()+' šal.')),
+      quiz.country&&!quiz.home?factCard(tripAt(quiz.country)):null,
       nb>0?h('button',{cls:'btn sun',on:{click:()=>go('grow')}},curWorld()==='lt'?(nb===1?'Žemėlapyje atrasta nauja vieta! Pažiūrėti':`Žemėlapyje atrasta naujų vietų: ${nb}. Pažiūrėti`):nb===1?'Tavo pasaulyje atsirado naujas objektas! Pažiūrėti':`Tavo pasaulyje atsirado naujų objektų: ${nb}. Pažiūrėti`):null,
       quiz.dq?h('div',{cls:'card stack dq'},h('b',null,quiz.dqAll?`Visos dienos užduotys įvykdytos! Premija +${DQ_BONUS} tšk.`:'Dienos užduotis įvykdyta!'),...quiz.dq.map(x=>h('div',{cls:'row'},h('span',{'aria-hidden':'true'},'✅'),h('span',{cls:'grow'},dqText(x)),h('b',null,`+${x.r}`)))):null,
       newAcc.length?h('button',{cls:'gift',on:{click:()=>openAvatar('home')}},avEl(Object.assign(avOf(),{[newAcc[0].k]:newAcc[0].o[0]}),''),h('span',null,h('b',null,newAcc.length>1?`Atrakinai ${newAcc.length} avataro priedus!`:`Atrakinai: ${newAcc[0].o[1]}!`),h('small',null,'Paspausk ir pasipuošk'))):null,
