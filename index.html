@@ -2530,7 +2530,7 @@ function sayText(txt,lang){
 }
 function readQ(q){
   const tp=q.tid&&TOPICS.find(x=>x.id===q.tid),en=tp&&tp.s==='en';
-  const ok=sayText(q.q+'. '+q.opts.join(', '),en?'en-US':'lt-LT');
+  const ok=sayText(q.q+'. '+q.opts.join(', '),q.lang&&LANG_VOICE[q.lang]?LANG_VOICE[q.lang]:en?'en-US':'lt-LT');
   if(!ok){const n=document.getElementById('saynote');if(n){n.hidden=false;n.textContent='Šiame įrenginyje nėra balso šiai kalbai.'}}
 }
 function startQuiz(mode,tid,list){
@@ -2885,7 +2885,7 @@ async function send(text){
    Nuotraukos niekur nesaugomos; išsaugomi tik sukurti testai (S.tests, tik telefone). */
 const MAX_PAGES=5,MAX_TESTS=12;
 const testById=id=>(S.tests||[]).find(t=>t.id===id);
-function startTest(id){const T=testById(id);if(!T)return;startQuiz('photo',null,T.qs.map(x=>({t:'photo',q:x.q,a:x.a,opts:shuffle(x.opts.slice()),expl:x.expl})));quiz.testId=id}
+function startTest(id){const T=testById(id);if(!T)return;startQuiz('photo',null,T.qs.map(x=>({t:'photo',q:x.q,a:x.a,opts:shuffle(x.opts.slice()),expl:x.expl,lang:x.lang||T.lang})));quiz.testId=id}
 function vPhoto(){
   const back=()=>{if(testOpen){testOpen=null;testDel=false;render()}else go('home')};
   const out=[h('div',{cls:'qhead'},h('button',{cls:'x','aria-label':'Atgal',on:{click:back}},'←'),h('h2',null,testOpen?'Pasiruošimas kontroliniam':'Nufotografuok savo mokymosi puslapius'))];
@@ -2919,14 +2919,18 @@ document.getElementById('photo-input').addEventListener('change',e=>{
   im.onerror=()=>{photoErr='Nepavyko atidaryti nuotraukos. Pabandyk kitą.';render()};im.src=URL.createObjectURL(f);
 });
 const cleanQs=arr=>(Array.isArray(arr)?arr:[]).filter(x=>x&&typeof x.q==='string'&&Array.isArray(x.opts)&&x.opts.length===4&&x.opts[x.a]!=null&&new Set(x.opts.map(String)).size===4)
-  .map(x=>{const o=x.opts.map(v=>String(v).slice(0,140));return {q:x.q.slice(0,400),a:o[x.a],opts:o,expl:String(x.expl||'').slice(0,500)}});
+  .map(x=>{const o=x.opts.map(v=>String(v).slice(0,140));return {q:x.q.slice(0,400),a:o[x.a],opts:o,expl:String(x.expl||'').slice(0,500),lang:cleanLang(x.lang)}});
+/* užsienio kalbos puslapiai: klausimai ta kalba, paaiškinimai lietuviškai; lang – kad readQ skaitytų tinkamu balsu */
+const LANG_RULE='Kalba: jei puslapiai yra užsienio kalbos pamoka (pvz., anglų kalbos vadovėlis), klausimus ir atsakymų variantus rašyk TA kalba, paprastai, tos klasės lygiu, o paaiškinimus ("expl") – lietuviškai, kad vaikas suprastų. Kitų dalykų puslapiams viskas lietuviškai. Lauke "lang" nurodyk klausimų kalbos kodą: "lt", "en", "de", "fr" arba "ru".';
+const LANG_VOICE={lt:'lt-LT',en:'en-US',de:'de-DE',fr:'fr-FR',ru:'ru-RU'};
+const cleanLang=v=>LANG_VOICE[v]?v:'lt';
 const photoErrText=e=>e&&e.code==='parse'||e instanceof SyntaxError?'Nepavyko perskaityti puslapių. Nufotografuok ryškiau ir iš arčiau.':e&&e.code==='too_many'?'Per daug nuotraukų vienu kartu – palik mažiau puslapių.':aiError(e);
 async function makeFromPhoto(){
   photoBusy='quick';photoErr='';render();
-  const p=`Nuotraukose – ${S.grade} klasės mokinio vadovėlio ar pratybų puslapiai (${photos.length}). Sukurk 5 naujas panašaus tipo ir sunkumo užduotis lietuvių kalba. Grąžink TIK JSON masyvą be jokio kito teksto: [{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"trumpas paaiškinimas"}]. "a" yra teisingo atsakymo indeksas (0–3). Atsakymų variantai trumpi, lygiai 4, tik vienas teisingas.`;
+  const p=`Nuotraukose – ${S.grade} klasės mokinio vadovėlio ar pratybų puslapiai (${photos.length}). Sukurk 5 naujas panašaus tipo ir sunkumo užduotis. ${LANG_RULE} Grąžink TIK JSON masyvą be jokio kito teksto: [{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"trumpas paaiškinimas","lang":"lt"}]. "a" yra teisingo atsakymo indeksas (0–3). Atsakymų variantai trumpi, lygiai 4, tik vienas teisingas.`;
   try{
     const t=await askAI([{role:'user',content:p}],photos);
-    const qs=cleanQs(JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))).slice(0,8).map(x=>({t:'photo',q:x.q,a:x.a,opts:shuffle(x.opts),expl:x.expl}));
+    const qs=cleanQs(JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))).slice(0,8).map(x=>({t:'photo',q:x.q,a:x.a,opts:shuffle(x.opts),expl:x.expl,lang:x.lang}));
     if(!qs.length)throw {code:'parse'};photoQs=qs;
   }catch(e){photoErr=photoErrText(e)}
   photoBusy=false;if(screen==='photo')render();
@@ -2937,12 +2941,13 @@ async function makeTest(){
 1) Sugalvok trumpą temos pavadinimą (iki 40 ženklų).
 2) Parašyk 4–7 svarbiausius dalykus, kuriuos reikia prisiminti (kiekvienas iki 160 ženklų, paprastais žodžiais, su pavyzdžiu, jei tinka).
 3) Sukurk 10 testo klausimų iš visų puslapių: nuo lengvesnių iki sunkesnių, tikrinančių supratimą, ne tik įsiminimą. Kiekvienam – trumpas paaiškinimas.
-Grąžink TIK JSON objektą be jokio kito teksto: {"title":"...","sum":["..."],"qs":[{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"paaiškinimas"}]}. "a" – teisingo atsakymo indeksas (0–3); lygiai 4 trumpi skirtingi variantai, tik vienas teisingas. Jei nuotraukose nėra mokymosi medžiagos, grąžink {"title":"","sum":[],"qs":[]}.`;
+${LANG_RULE} Pavadinimas ir santrauka – lietuviškai (užsienio kalbos žodžius ir pavyzdžius santraukoje palik originalo kalba).
+Grąžink TIK JSON objektą be jokio kito teksto: {"title":"...","lang":"lt","sum":["..."],"qs":[{"q":"klausimas","opts":["a","b","c","d"],"a":0,"expl":"paaiškinimas"}]}. "a" – teisingo atsakymo indeksas (0–3); lygiai 4 trumpi skirtingi variantai, tik vienas teisingas. Jei nuotraukose nėra mokymosi medžiagos, grąžink {"title":"","sum":[],"qs":[]}.`;
   try{
     const t=await askAI([{role:'user',content:p}],photos);
     const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),qs=cleanQs(o.qs).slice(0,12);
     if(qs.length<3)throw {code:'parse'};
-    const T={id:Date.now().toString(36),title:String(o.title||'Mano kontrolinis').slice(0,60),d:today(),sum:(Array.isArray(o.sum)?o.sum:[]).map(x=>String(x).slice(0,240)).filter(Boolean).slice(0,8),qs,best:0,tries:0};
+    const T={id:Date.now().toString(36),title:String(o.title||'Mano kontrolinis').slice(0,60),d:today(),lang:cleanLang(o.lang),sum:(Array.isArray(o.sum)?o.sum:[]).map(x=>String(x).slice(0,240)).filter(Boolean).slice(0,8),qs,best:0,tries:0};
     S.tests=[T].concat(S.tests||[]).slice(0,MAX_TESTS);save();photos=[];testOpen=T.id;testDel=false;
   }catch(e){photoErr=photoErrText(e)}
   photoBusy=false;if(screen==='photo')render();
